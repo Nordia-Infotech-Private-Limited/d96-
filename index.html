@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Nordia Infotech at Stall D96: SAP services, procurement and KLAR-DI foundry analytics. Take the 2-minute Foundry Loss Check.">
+<title>Nordia at Stall D96</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, but business-serious: an exhibition handout that works on a phone
+   IDEA the stall itself: the same foundry floor and stall sign as the posters, so the scan feels like walking up to D96
+   PICTURE the illustrated foundry floor as a full-bleed hero with the D96 stall sign on it
+   COLOUR graphite ground for bands, white page, molten orange for action, green for gains
+   TYPE Barlow Semi Condensed display + Barlow text, as on the posters
+   LAYOUT hero band, then solutions, the 2-minute check, follow-up form, stall + contact; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15181c,#eceef0);--muted:light-dark(#4b5563,#a3abb3);--line:light-dark(#dde1e5,#2e3439);--panel:light-dark(#f4f5f7,#1b1e21);--peach:light-dark(#fff1e7,#2a1d15);--melt:light-dark(#c2410c,#ff7a3d);--meltSoft:light-dark(#fff0e6,#3b2013);--green:light-dark(#15803d,#4ade80);--iron:#15181c}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+a{color:var(--melt)}
+.g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.w{max-width:1100px;margin:0 auto}
+.band{padding-block:clamp(36px,6vw,72px)}
+nav{position:sticky;top:0;z-index:20;background:rgba(21,24,28,.94);color:#fff;padding-top:env(safe-area-inset-top,0px);backdrop-filter:blur(6px)}
+nav .w{display:flex;align-items:center;gap:16px;height:56px}
+.logo{font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:24px;letter-spacing:.05em;color:#fff;text-decoration:none}
+.navlinks{display:flex;gap:18px;margin-left:auto;font-size:15px;font-weight:600}
+.navlinks a{color:#e5e7eb;text-decoration:none}
+.chip{border:2px solid #ff7a3d;color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;font-size:15px;white-space:nowrap;text-decoration:none}
+.hero{position:relative;background:var(--iron);color:#fff;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,24,28,.95) 0%,rgba(21,24,28,.82) 42%,rgba(21,24,28,.25) 100%)}
+.hero .w{position:relative;z-index:1;padding-block:clamp(48px,9vw,110px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:32px;align-items:end}
+.kick{font-size:16px;color:#ffb38a;font-weight:600;margin:0 0 10px}
+.hero h1{font-size:clamp(40px,6vw,66px);max-width:14ch}
+.hero p.lede{font-size:clamp(17px,2vw,20px);color:#e5e7eb;max-width:46ch;margin:16px 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:9px;border:2px solid transparent;font:700 16px Barlow,sans-serif;text-decoration:none;cursor:pointer}
+.btn.pri{background:#c2410c;color:#fff}
+.btn.pri:hover{background:#9a3412}
+.btn.ghost{border-color:#fff;color:#fff;background:rgba(21,24,28,.35)}
+.btn.line{border-color:var(--line);color:var(--ink);background:var(--bg)}
+.btn.wa{background:#15803d;color:#fff}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid #ff7a3d;outline-offset:2px}
+.stall{justify-self:end;background:#fff;color:#15181c;border-radius:14px;padding:18px 22px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35);border-top:8px solid #c2410c;min-width:200px}
+.stall small{display:block;font-size:14px;color:#4b5563;font-weight:600}
+.stall b{display:block;font-family:"Barlow Semi Condensed",sans-serif;font-size:72px;line-height:.95;letter-spacing:-.02em}
+.stall span{font-size:15px;color:#4b5563}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:22px}
+.sec-h h2{font-size:clamp(30px,4vw,42px)}
+.sec-h p{margin:0;color:var(--muted);max-width:52ch}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.about p{margin:0 0 12px;font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fact{background:var(--panel);border-radius:10px;padding:14px 16px}
+.fact b{display:block;font-family:"Barlow Semi Condensed",sans-serif;font-size:22px}
+.fact span{font-size:14.5px;color:var(--muted)}
+.sols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.sol{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.sol .top{padding:20px 22px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.sol .top h3{font-size:30px}
+.sol .top p{margin:0;font-size:16px;opacity:.92}
+.sol ul{list-style:none;margin:0;padding:16px 22px;display:flex;flex-direction:column;gap:8px;font-size:15.5px;flex:1}
+.sol li{display:flex;gap:10px}
+.sol li::before{content:"✓";font-weight:700;color:var(--c)}
+.sol .links{padding:0 22px 20px;display:flex;flex-wrap:wrap;gap:10px}
+.sol .links a{font-weight:700;font-size:15px}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700;background:rgba(255,255,255,.18)}
+.check{background:var(--peach)}
+.prog{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:5;background:var(--peach);padding:10px 0;display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--muted)}
+.bar{flex:1;height:8px;background:color-mix(in srgb,var(--melt) 15%,transparent);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--melt);width:0;transition:width .3s}
+.topic{margin-top:22px}
+.topic h3{font-size:22px;margin-bottom:6px}
+.q{background:var(--bg);border-radius:12px;padding:16px 18px;margin-top:10px;border:1.5px solid transparent}
+.q.miss{border-color:#dc2626}
+.qt{font-size:17px;font-weight:600;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:center;min-height:50px;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:500 15px/1.3 Barlow,sans-serif;text-align:left;cursor:pointer}
+.opt b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel)}
+.opt[aria-pressed=true]{border-color:var(--melt);background:var(--meltSoft)}
+.opt[aria-pressed=true] b{background:var(--melt);color:#fff}
+.result{margin-top:24px;background:var(--bg);border-radius:14px;padding:24px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:center}
+.gauge{position:relative}
+.gauge svg{width:100%;display:block}
+.gauge div{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+.gauge strong{display:block;font:800 54px/1 "Barlow Semi Condensed",sans-serif}
+.gauge span{font-size:13.5px;color:var(--muted)}
+.probs{list-style:none;padding:0;margin:12px 0 16px;display:grid;gap:10px}
+.probs li{border-left:4px solid #dc2626;padding-left:12px}
+.probs b{display:block}
+.probs span{color:var(--muted);font-size:15px}
+form .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.f{display:grid;gap:6px}
+.f.full{grid-column:1/-1}
+label,.lbl{font-weight:600;font-size:15px}
+label i,.lbl i{color:var(--melt);font-style:normal}
+input,select,textarea{font:16px Barlow,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
+.ticks{display:flex;flex-wrap:wrap;gap:8px}
+.tick{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;font-weight:500}
+.tick input{width:18px;height:18px}
+.err{color:#dc2626;font-weight:600;font-size:15px}
+.done{border-radius:14px;padding:24px;background:var(--panel)}
+.done h3{font-size:30px;margin-bottom:8px}
+.visit{background:var(--iron);color:#fff}
+.visit .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.sign{background:#c2410c;border-radius:16px;padding:26px 28px}
+.sign small{font-size:16px;font-weight:600;color:#ffe7da}
+.sign b{display:block;font-family:"Barlow Semi Condensed",sans-serif;font-size:clamp(84px,14vw,128px);line-height:.9;letter-spacing:-.03em}
+.sign p{margin:8px 0 0;color:#ffe7da}
+.visit ul{margin:12px 0 0;padding-left:20px;color:#e5e7eb}
+.visit li{margin:6px 0}
+.contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:18px}
+.card h3{font-size:20px;margin-bottom:6px}
+.card p{margin:0;color:var(--muted);overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding-block:22px;color:var(--muted);font-size:14px}
+footer .w{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:6px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:860px){.hero .w,.about,.visit .w{grid-template-columns:1fr}.stall{justify-self:start}.sols,.contact{grid-template-columns:1fr}.result{grid-template-columns:1fr}.gauge{max-width:240px;margin:0 auto}}
+@media(max-width:600px){.navlinks{display:none}.opts,form .grid,.facts{grid-template-columns:1fr}.hero::after{background:linear-gradient(180deg,rgba(21,24,28,.6) 0%,rgba(21,24,28,.92) 55%)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<nav class="g"><div class="w">
+<a class="logo" href="#top">NORDIA</a>
+<div class="navlinks"><a href="#solutions">Solutions</a><a href="#check">Loss Check</a><a href="#follow">Talk to us</a><a href="#visit">Find us</a></div>
+<a class="chip" href="#visit">Stall D96</a>
+</div></nav>
+
+<header class="hero g" id="top">
+<img src="foundry-floor.webp" alt="Illustrated foundry floor with a furnace, ladle, fettling bench and rejection bin">
+<div class="w">
+<div>
+<p class="kick">Nordia Infotech · Coimbatore</p>
+<h1>Find where your plant loses money.</h1>
+<p class="lede">SAP services, smarter procurement and <span style="white-space:nowrap">KLAR-DI</span> foundry analytics. Take our 2-minute Loss Check, then meet us at Stall D96.</p>
+<div class="ctas"><a class="btn pri" href="#check">Take the 2-minute Loss Check</a><a class="btn ghost" id="webBtn" href="https://www.nordia.in/">Visit nordia.in</a></div>
+</div>
+<a class="stall" href="#visit" style="text-decoration:none"><small>Visit us at</small><b>D96</b><span>Stall number, PSG exhibition</span></a>
+</div>
+</header>
+
+<section class="band g" id="about"><div class="w about">
+<div>
+<div class="sec-h"><h2>Who we are</h2></div>
+<p>Nordia Infotech is a Coimbatore-based technology partner for manufacturers. We keep SAP systems running, bring procurement online, and are building KLAR-DI, an analytics platform that shows foundries where they lose money.</p>
+<p>We work with foundry and casting, pump, automotive and engineering companies, from the shop floor to the boardroom.</p>
+</div>
+<div class="facts">
+<div class="fact"><b>SAP</b><span>S/4HANA, RISE with SAP, Basis, 24/7 support</span></div>
+<div class="fact"><b>Procurement</b><span>Vendor portal, RFQs, bidding, invoice matching</span></div>
+<div class="fact"><b>KLAR-DI</b><span>Foundry analytics, now inviting pilot plants</span></div>
+<div class="fact"><b>Coimbatore</b><span>Peelamedu, close to your plant</span></div>
+</div>
+</div></section>
+
+<section class="band g" id="solutions" style="padding-top:0"><div class="w">
+<div class="sec-h"><h2>Three solutions. One partner.</h2><p>Each one solves a problem we hear from manufacturers every week.</p></div>
+<div class="sols">
+<article class="sol" style="--c:#1d4ed8"><div class="top" style="background:#1d4ed8"><span class="pill">SAP Services</span><h3>Is your SAP ready for S/4HANA?</h3><p>Keep your business running on SAP.</p></div>
+<ul><li>S/4HANA migration and upgrades</li><li>RISE with SAP</li><li>SAP Basis and managed services</li><li>24/7 monitoring and support (AMS)</li><li>SAP on cloud, disaster recovery and security</li><li>SAP for foundry and casting, pattern to dispatch</li></ul>
+<div class="links"><a href="https://www.nordia.in/">SAP services on nordia.in</a><a href="https://www.nordia.in/sap-for-foundry-casting-industry">SAP for foundry</a></div></article>
+<article class="sol" style="--c:#0f766e"><div class="top" style="background:#0f766e"><span class="pill">Procurement</span><h3>Still comparing supplier quotes in Excel?</h3><p>Buy smarter, with every rupee tracked.</p></div>
+<ul><li>Vendor portal: suppliers register, quote and confirm orders online</li><li>RFQs with automatic bidding rounds</li><li>Purchase order to 2- and 3-way invoice match</li><li>AI reads supplier quotes and invoices from PDF</li><li>Supplier risk rating from MCA filings</li><li>Ask about your spend in plain English</li></ul>
+<div class="links" id="procLinks"><a href="#follow" data-interest="Procurement">Book a live demo at D96</a></div></article>
+<article class="sol" style="--c:#c2410c"><div class="top" style="background:#c2410c"><span class="pill">Foundry Analytics</span><h3>Do you know why your plant loses money?</h3><p>KLAR-DI: every loss, in rupees.</p></div>
+<ul><li>Connects furnace meters, PLCs, sensors, SAP, ERP, Tally and Excel</li><li>Finds where you lose power, metal and time</li><li>Puts each loss in rupees</li><li>Tells you what to fix first</li><li>Now inviting pilot foundries</li></ul>
+<div class="links" id="klarLinks"><a href="#check">Take the Loss Check</a><a href="#follow" data-interest="Foundry Analytics">Become a pilot foundry</a></div></article>
+</div>
+</div></section>
+
+<section class="band g check" id="check"><div class="w">
+<div class="sec-h"><h2>2-minute Foundry Loss Check</h2><p>10 questions on 5 topics. Choose the answer that is true for your plant today.</p></div>
+<div class="prog"><span id="progTxt">0 of 10 answered</span><div class="bar"><i id="progBar"></i></div></div>
+<div id="qs"></div>
+<p class="err" id="qErr" hidden>Please answer every question to see your result.</p>
+<div style="margin-top:20px"><button class="btn pri" id="seeBtn" type="button">See my result</button></div>
+<div class="result" id="result" hidden></div>
+</div></section>
+
+<section class="band g" id="follow"><div class="w">
+<div class="sec-h"><h2>Talk to us</h2><p>Leave your details and we will follow up, plan a plant visit, or book a demo at Stall D96.</p></div>
+<form id="lead" novalidate>
+<div class="grid">
+<div class="f"><label for="c-name">Full name <i>*</i></label><input id="c-name" autocomplete="name"></div>
+<div class="f"><label for="c-role">Designation</label><select id="c-role"><option value="">Select</option><option>Owner / Managing Director</option><option>Director</option><option>Plant head / GM</option><option>Production head</option><option>Quality head</option><option>Purchase</option><option>Finance / Accounts</option><option>IT / SAP</option><option>Other</option></select></div>
+<div class="f"><label for="c-phone">Mobile number <i>*</i></label><input id="c-phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+<div class="f"><label for="c-email">Email</label><input id="c-email" type="email" autocomplete="email"></div>
+<div class="f full"><label for="c-company">Company name <i>*</i></label><input id="c-company" autocomplete="organization"></div>
+<div class="f full"><span class="lbl">I am interested in</span><div class="ticks">
+<label class="tick"><input type="checkbox" name="int" value="SAP Services"> SAP Services</label>
+<label class="tick"><input type="checkbox" name="int" value="Procurement"> Procurement</label>
+<label class="tick"><input type="checkbox" name="int" value="Foundry Analytics"> Foundry Analytics (KLAR-DI)</label></div></div>
+<div class="f full"><span class="lbl">Next step <i>*</i></span><div class="ticks" role="radiogroup">
+<label class="tick"><input type="radio" name="visit" value="Plant visit"> Visit my plant</label>
+<label class="tick"><input type="radio" name="visit" value="Call me"> Call me first</label>
+<label class="tick"><input type="radio" name="visit" value="Demo at D96"> Demo at Stall D96</label>
+<label class="tick"><input type="radio" name="visit" value="Send information"> Just send information</label></div></div>
+<div class="f full"><label for="c-notes">Anything specific? (optional)</label><textarea id="c-notes" rows="3"></textarea></div>
+<label class="tick f full" style="border:0;padding:0"><input type="checkbox" id="c-consent"> I agree that Nordia may contact me about this. <i style="color:var(--melt);font-style:normal">*</i></label>
+</div>
+<p class="err" id="fErr" hidden></p>
+<p style="color:var(--muted);font-size:14.5px" id="attachNote">Your Loss Check result is added automatically if you have completed it.</p>
+<button class="btn pri" type="submit" id="sendBtn">Send my details</button>
+</form>
+<div class="done" id="done" hidden></div>
+</div></section>
+
+<section class="band visit g" id="visit"><div class="w">
+<div class="sign"><small>Find us at the PSG exhibition</small><b>D96</b><p>Look for the Nordia stall with the orange KLAR-DI posters.</p></div>
+<div>
+<h2 style="font-size:clamp(30px,4vw,42px)">What you can do at Stall D96</h2>
+<ul><li>See a live demo of our procurement platform</li><li>Take the Foundry Loss Check with our team</li><li>Talk to our SAP experts about S/4HANA and support</li><li>Sign up as a KLAR-DI pilot foundry</li></ul>
+<div class="ctas" style="margin-top:20px"><a class="btn pri" href="#follow">Book a time at D96</a></div>
+</div>
+</div></section>
+
+<section class="band g" id="contact"><div class="w">
+<div class="sec-h"><h2>Contact</h2></div>
+<div class="contact">
+<div class="card"><h3>Office</h3><p>Nordia Infotech Pvt Ltd<br>No 25, Ram Lakshman Nagar, Peelamedu, Coimbatore 641004</p></div>
+<div class="card"><h3>Website</h3><p><a href="https://www.nordia.in/">www.nordia.in</a></p></div>
+<div class="card" id="reach"><h3>Call or write</h3><p id="reachTxt">Visit Stall D96, or use the form above and we will contact you.</p></div>
+</div>
+</div></section>
+
+<footer class="g"><div class="w"><span>© Nordia Infotech · PSG exhibition · Stall D96</span><button class="link" id="staffBtn" type="button" hidden>Team: view responses</button></div></footer>
+
+<section class="band g" id="staff" hidden><div class="w">
+<div class="sec-h"><h2>Responses</h2><p id="staffNote"></p></div>
+<div class="scroll" id="staffTable"></div>
+<div class="ctas" style="margin-top:16px"><button class="btn line" id="csvBtn" type="button">Export CSV</button><button class="btn line" id="closeStaff" type="button">Close</button></div>
+</div></section>
+
+<script>
+{
+/* ---- Edit these before printing the QR code ---- */
+const CONFIG={
+  phone:"",          // e.g. "+91 98xxx xxxxx" (shown on the page)
+  whatsapp:"",       // digits only with country code, e.g. "9198xxxxxxxx" (enables "Send on WhatsApp")
+  email:"",          // e.g. "sales@nordia.in" (enables "Send by email")
+  formEndpoint:"",   // optional: a form service URL that accepts JSON POST (works when hosted on your own site)
+  procurementPage:"",// optional: link to your procurement product page
+  klardiPage:""      // optional: link to your KLAR-DI page
+};
+const TOPICS=[
+ ["Where your money goes",[
+  [1,"Do you know your <strong>actual cost per kg</strong> of good casting, broken into metal, power, labour and rework?","Your actual cost per kg is not known","We show your cost per kg, split into metal, power, labour and rework"],
+  [2,"Do you know which <strong>grade, product or customer</strong> gives you profit, and which ones run at a loss?","You can't see which products or customers lose money","We show profit and loss by grade, product and customer"]]],
+ ["Loss inside the process",[
+  [3,"Do you know how much time metal or castings <strong>wait between steps</strong> (furnace to pouring, knockout to heat treatment, fettling to inspection)?","Time lost waiting between process steps is not measured","We track waiting time between every step, furnace to dispatch"],
+  [4,"When material waits and cools, do you know how much <strong>extra power</strong> you spend to bring it back up to temperature?","Power spent reheating cooled material is hidden","We measure reheating energy and show how to cut it"]]],
+ ["Wastage",[
+  [5,"Out of every 100 kg you melt, how many kg go out as <strong>good castings</strong>? How many come back to be melted again?","Your casting yield is not measured","We track metal melted against good castings shipped"],
+  [6,"Do you know what it costs you to <strong>remelt</strong> risers, gates, test samples and rejected castings every month?","The cost of remelting returns is not known","We show your monthly remelting cost in rupees"]]],
+ ["Power",[
+  [7,"Do you know your <strong>power cost per kg</strong> of good casting, by furnace and by product?","Power cost per kg is not known","We show power cost per kg by furnace and product"],
+  [8,"Do you pay <strong>penalties or peak charges</strong> on your power bill? Do you know which activity causes them?","The cause of power penalties is not known","We find what causes peak charges and how to avoid them"]]],
+ ["Proof and action",[
+  [9,"If a buyer or bank asked you to <strong>prove</strong> your process is efficient, what report would you show?","No report proves your efficiency to buyers or banks","We give you ready reports that prove your efficiency"],
+  [10,"If you could fix <strong>only one loss</strong> this year, do you know which one gives the biggest saving, and how much?","Your biggest saving is not identified","We rank your losses by the saving in rupees"]]]];
+const OPTS=[["A","I know, with numbers or a report"],["B","I have a rough idea"],["C","I don't know"]];
+const ALLQ=TOPICS.flatMap(t=>t[1]);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let answers={},db=null,dl=null,leads=[];
+
+/* config-driven links */
+if(CONFIG.procurementPage.startsWith("https://"))$("procLinks").insertAdjacentHTML("afterbegin",`<a href="${esc(CONFIG.procurementPage)}">Procurement product page</a>`);
+if(CONFIG.klardiPage.startsWith("https://"))$("klarLinks").insertAdjacentHTML("afterbegin",`<a href="${esc(CONFIG.klardiPage)}">KLAR-DI product page</a>`);
+const reach=[];if(CONFIG.phone)reach.push(`Phone: <a href="tel:${esc(CONFIG.phone.replace(/\s/g,""))}">${esc(CONFIG.phone)}</a>`);if(CONFIG.email)reach.push(`Email: <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>`);
+if(reach.length)$("reachTxt").innerHTML=reach.join("<br>");
+
+/* questionnaire */
+$("qs").innerHTML=TOPICS.map(([name,qs],i)=>`<div class="topic"><h3>${i+1}. ${name}</h3>${qs.map(q=>`<div class="q" id="q${q[0]}"><div class="qt">${q[1]}</div><div class="opts" role="group" aria-label="Question ${q[0]}">${OPTS.map(o=>`<button type="button" class="opt" data-q="${q[0]}" data-v="${o[0]}" aria-pressed="false"><b>${o[0]}</b>${o[1]}</button>`).join("")}</div></div>`).join("")}</div>`).join("");
+function prog(){const n=Object.keys(answers).length;$("progTxt").textContent=`${n} of ${ALLQ.length} answered`;$("progBar").style.width=n/ALLQ.length*100+"%"}
+$("qs").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;answers[b.dataset.q]=b.dataset.v;
+  document.querySelectorAll(`.opt[data-q="${b.dataset.q}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));$("q"+b.dataset.q).classList.remove("miss");prog()});
+function score(){let a=0,b=0,c=0;ALLQ.forEach(q=>{const v=answers[q[0]];v==="A"?a++:v==="B"?b++:v==="C"&&c++});
+  const probs=ALLQ.filter(q=>answers[q[0]]&&answers[q[0]]!=="A").sort((x,y)=>(answers[y[0]]==="C")-(answers[x[0]]==="C")||x[0]-y[0]);
+  return{a,b,c,total:Math.round((2*a+b)/(2*ALLQ.length)*100),probs}}
+function gauge(p){const len=Math.PI*80,col=p<40?"#dc2626":p<70?"#d97706":"#15803d";
+  return`<svg viewBox="0 0 200 116" role="img" aria-label="Loss visibility score ${p} out of 100"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="18" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${len*p/100} ${len}"/></svg>`}
+$("seeBtn").onclick=()=>{const miss=ALLQ.filter(q=>!answers[q[0]]);miss.forEach(q=>$("q"+q[0]).classList.add("miss"));
+  if(miss.length){$("qErr").hidden=false;$("q"+miss[0][0]).scrollIntoView({behavior:"smooth",block:"center"});return}
+  $("qErr").hidden=true;const R=score(),top=R.probs.slice(0,3);
+  $("result").innerHTML=`<div class="gauge">${gauge(R.total)}<div><strong>${R.total}</strong><span>Loss visibility score out of 100</span></div></div>
+  <div>${R.probs.length?`<h3 style="font-size:30px">${R.probs.length===1?"1 loss":R.probs.length+" losses"} you can't see today</h3><ol class="probs">${top.map(q=>`<li><b>${q[2]}.</b><span>${q[3]}.</span></li>`).join("")}</ol>${R.probs.length>3?`<p style="color:var(--muted);margin:0 0 14px">${R.probs.length-3} more in your full report.</p>`:""}`:`<h3 style="font-size:30px">You already measure your key losses.</h3><p>Let's find the next level of savings together.</p>`}
+  <a class="btn pri" href="#follow" id="toFollow">Get my full report and a plant visit</a></div>`;
+  $("result").hidden=false;document.querySelector('input[name=int][value="Foundry Analytics"]').checked=true;$("result").scrollIntoView({behavior:"smooth",block:"start"})};
+
+/* interest shortcuts */
+document.addEventListener("click",e=>{const a=e.target.closest("[data-interest]");if(!a)return;const box=document.querySelector(`input[name=int][value="${a.dataset.interest}"]`);if(box)box.checked=true;if(a.dataset.interest==="Procurement"){const r=document.querySelector('input[name=visit][value="Demo at D96"]');if(r)r.checked=true}});
+
+/* follow-up form */
+function record(){const v=id=>$(id).value.trim();const R=score();const done=Object.keys(answers).length===ALLQ.length;
+  return{createdAt:Date.now(),name:v("c-name"),role:v("c-role"),phone:v("c-phone"),email:v("c-email"),company:v("c-company"),
+    interests:[...document.querySelectorAll("input[name=int]:checked")].map(x=>x.value).join(", "),
+    nextStep:(document.querySelector("input[name=visit]:checked")||{}).value||"",notes:v("c-notes"),
+    score:done?R.total:null,mainProblem:done&&R.probs[0]?R.probs[0][2]:"",problems:done?R.probs.map(q=>q[2]).join("; "):"",
+    answers:done?Object.fromEntries(ALLQ.map(q=>["Q"+q[0],answers[q[0]]])):{} ,source:"QR landing page"}}
+function summary(r){return`New enquiry from Stall D96 page\nName: ${r.name}${r.role?" ("+r.role+")":""}\nCompany: ${r.company}\nMobile: ${r.phone}${r.email?"\nEmail: "+r.email:""}\nInterested in: ${r.interests||"-"}\nNext step: ${r.nextStep}${r.score!=null?`\nLoss Check score: ${r.score}/100\nMain problem: ${r.mainProblem||"-"}`:""}${r.notes?"\nNotes: "+r.notes:""}`}
+$("lead").addEventListener("submit",async e=>{e.preventDefault();const r=record(),miss=[];
+  if(!r.name)miss.push("your name");if(!r.company)miss.push("company name");if(!/^[+\d][\d\s-]{7,}$/.test(r.phone))miss.push("a valid mobile number");
+  if(r.email&&!/^\S+@\S+\.\S+$/.test(r.email))miss.push("a valid email");if(!r.nextStep)miss.push("a next step");if(!$("c-consent").checked)miss.push("your agreement to be contacted");
+  if(miss.length){$("fErr").textContent="Please add "+miss.join(", ")+".";$("fErr").hidden=false;return}
+  $("fErr").hidden=true;$("sendBtn").disabled=true;$("sendBtn").textContent="Saving…";
+  let saved=false;
+  if(db){try{await db.collection("leads").add(r);saved=true}catch(err){}}
+  if(!saved&&CONFIG.formEndpoint.startsWith("https://")){try{const res=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});saved=res.ok}catch(err){}}
+  const text=summary(r),btns=[];
+  if(CONFIG.whatsapp)btns.push(`<a class="btn wa" href="https://wa.me/${esc(CONFIG.whatsapp.replace(/\D/g,""))}?text=${encodeURIComponent(text)}">Send on WhatsApp</a>`);
+  if(CONFIG.email)btns.push(`<a class="btn line" href="mailto:${esc(CONFIG.email)}?subject=${encodeURIComponent("Enquiry from Stall D96: "+r.company)}&body=${encodeURIComponent(text)}">Send by email</a>`);
+  const first=esc(r.name.split(" ")[0]);
+  $("done").innerHTML=saved
+    ?`<h3>Thank you, ${first}.</h3><p>Our team has your details and will contact you about: ${esc(r.nextStep.toLowerCase())}. See you at Stall D96.</p>`
+    :`<h3>One last step, ${first}.</h3><p>${btns.length?"Tap below to send your details to our team.":"Please show this screen at Stall D96 so our team can note your details."}</p>${btns.length?`<div class="ctas">${btns.join("")}</div>`:""}<pre style="white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:14px;margin-top:14px;font:15px/1.5 Barlow,sans-serif">${esc(text)}</pre>`;
+  $("lead").hidden=true;$("done").hidden=false;$("done").scrollIntoView({behavior:"smooth",block:"start"})});
+
+/* team view (signed-in editors only) */
+function renderStaff(){$("staffTable").innerHTML=leads.length?`<table><thead><tr><th>Date</th><th>Name</th><th>Company</th><th>Mobile</th><th>Interest</th><th>Next step</th><th>Score</th></tr></thead><tbody>${leads.map(l=>`<tr><td>${esc(new Date(l.createdAt).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</td><td>${esc(l.name)}<br><span style="color:var(--muted)">${esc(l.role)}</span></td><td>${esc(l.company)}</td><td>${esc(l.phone)}</td><td>${esc(l.interests)}</td><td>${esc(l.nextStep)}</td><td>${esc(l.score??"")}</td></tr>`).join("")}</tbody></table>`:"<p>No responses yet.</p>"}
+$("staffBtn").onclick=()=>{$("staff").hidden=false;$("staff").scrollIntoView({behavior:"smooth"});
+  const t=setTimeout(()=>{$("staffNote").textContent="Responses can't be reached yet."},10000);
+  db.collection("leads").orderBy("createdAt","desc").limit(1000).onSnapshot(s=>{clearTimeout(t);leads=s.docs.map(d=>d.data());$("staffNote").textContent=leads.length+" responses";renderStaff()},()=>{clearTimeout(t);$("staffNote").textContent="Only the Nordia team can see responses."});
+  $("staffBtn").onclick=()=>$("staff").scrollIntoView({behavior:"smooth"})};
+$("closeStaff").onclick=()=>{$("staff").hidden=true};
+$("csvBtn").onclick=async()=>{const cols=["createdAt","name","role","phone","email","company","interests","nextStep","score","mainProblem","problems","notes"];const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const data=[cols.join(","),...leads.map(l=>cols.map(k=>q(k==="createdAt"?new Date(l[k]).toISOString():l[k])).join(","))].join("\n");
+  if(dl){try{await dl.save({filename:"d96-responses.csv",data})}catch(e){}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/csv"}));a.download="d96-responses.csv";document.body.append(a);a.click();a.remove()};
+
+if(window.claude?.use){window.claude.use("db").then(x=>{db=x;if(db)$("staffBtn").hidden=false}).catch(()=>{});window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
