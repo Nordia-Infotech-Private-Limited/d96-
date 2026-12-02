@@ -73,6 +73,15 @@ nav .w{display:flex;align-items:center;gap:16px;height:56px}
 .sol .links a{font-weight:700;font-size:15px}
 .pill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700;background:rgba(255,255,255,.18)}
 .check{background:var(--peach)}
+.lc{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:32px;align-items:center}
+.lcp{font-size:18px;margin:12px 0 16px;max-width:52ch}
+.lcl{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:10px}
+.lcl li{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:15.5px}
+.lcl b{font-family:"Barlow Semi Condensed",sans-serif;font-size:22px;color:var(--melt);margin-right:4px}
+.lcg{position:relative;display:block;background:var(--bg);border-radius:16px;padding:22px 22px 18px;text-decoration:none;color:var(--ink);text-align:center;box-shadow:0 2px 10px rgba(21,24,28,.06)}
+.lcg svg{width:100%;display:block}
+.lcg strong{display:block;font:800 56px/1 "Barlow Semi Condensed",sans-serif;margin-top:-58px}
+.lcg span{display:block;font-size:14px;color:var(--muted);margin-top:8px}
 .prog{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:5;background:var(--peach);padding:10px 0;display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--muted)}
 .bar{flex:1;height:8px;background:color-mix(in srgb,var(--melt) 15%,transparent);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--melt);width:0;transition:width .3s}
@@ -126,7 +135,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;ali
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-@media(max-width:860px){.hero .w,.about,.visit .w{grid-template-columns:1fr}.stall{justify-self:start}.sols,.contact{grid-template-columns:1fr}.result{grid-template-columns:1fr}.gauge{max-width:240px;margin:0 auto}}
+@media(max-width:860px){.hero .w,.about,.visit .w,.lc{grid-template-columns:1fr}.stall{justify-self:start}.sols,.contact{grid-template-columns:1fr}.result{grid-template-columns:1fr}.gauge{max-width:240px;margin:0 auto}}
 @media(max-width:600px){.navlinks{display:none}.opts,form .grid,.facts{grid-template-columns:1fr}.hero::after{background:linear-gradient(180deg,rgba(21,24,28,.6) 0%,rgba(21,24,28,.92) 55%)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
 </style>
@@ -134,7 +143,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <body>
 <nav class="g"><div class="w">
 <a class="logo" href="#top">NORDIA</a>
-<div class="navlinks"><a href="#solutions">Solutions</a><a href="#check">Loss Check</a><a href="#follow">Talk to us</a><a href="#visit">Find us</a></div>
+<div class="navlinks"><a href="#solutions">Solutions</a><a href="check.html">Loss Check</a><a href="#follow">Talk to us</a><a href="#visit">Find us</a></div>
 <a class="chip" href="#visit">Stall D96</a>
 </div></nav>
 
@@ -145,7 +154,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <p class="kick">Nordia Infotech · Coimbatore</p>
 <h1>Find where your plant loses money.</h1>
 <p class="lede">SAP services, smarter procurement and <span style="white-space:nowrap">KLAR-DI</span> foundry analytics. Take our 2-minute Loss Check, then meet us at Stall D96.</p>
-<div class="ctas"><a class="btn pri" href="#check">Take the 2-minute Loss Check</a><a class="btn ghost" id="webBtn" href="https://www.nordia.in/">Visit nordia.in</a></div>
+<div class="ctas"><a class="btn pri" href="check.html">Take the 2-minute Loss Check</a><a class="btn ghost" id="webBtn" href="https://www.nordia.in/">Visit nordia.in</a></div>
 </div>
 <a class="stall" href="#visit" style="text-decoration:none"><small>Visit us at</small><b>D96</b><span>Stall number, PSG exhibition</span></a>
 </div>
@@ -176,17 +185,18 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <div class="links" id="procLinks"><a href="#follow" data-interest="Procurement">Book a live demo at D96</a></div></article>
 <article class="sol" style="--c:#c2410c"><div class="top" style="background:#c2410c"><span class="pill">Foundry Analytics</span><h3>Do you know why your plant loses money?</h3><p>KLAR-DI: every loss, in rupees.</p></div>
 <ul><li>Connects furnace meters, PLCs, sensors, SAP, ERP, Tally and Excel</li><li>Finds where you lose power, metal and time</li><li>Puts each loss in rupees</li><li>Tells you what to fix first</li><li>Now inviting pilot foundries</li></ul>
-<div class="links" id="klarLinks"><a href="#check">Take the Loss Check</a><a href="#follow" data-interest="Foundry Analytics">Become a pilot foundry</a></div></article>
+<div class="links" id="klarLinks"><a href="check.html">Take the Loss Check</a><a href="#follow" data-interest="Foundry Analytics">Become a pilot foundry</a></div></article>
 </div>
 </div></section>
 
-<section class="band g check" id="check"><div class="w">
-<div class="sec-h"><h2>2-minute Foundry Loss Check</h2><p>10 questions on 5 topics. Choose the answer that is true for your plant today.</p></div>
-<div class="prog"><span id="progTxt">0 of 10 answered</span><div class="bar"><i id="progBar"></i></div></div>
-<div id="qs"></div>
-<p class="err" id="qErr" hidden>Please answer every question to see your result.</p>
-<div style="margin-top:20px"><button class="btn pri" id="seeBtn" type="button">See my result</button></div>
-<div class="result" id="result" hidden></div>
+<section class="band g check" id="check"><div class="w lc">
+<div>
+<h2 style="font-size:clamp(30px,4vw,42px)">2-minute Foundry Loss Check</h2>
+<p class="lcp">Find out where your plant loses money. Answer 10 quick questions and get your loss visibility score and top 3 problems straight away.</p>
+<ul class="lcl"><li><b>10</b> questions on 5 topics</li><li><b>2</b> minutes on your phone</li><li><b>Instant</b> score and fixes</li></ul>
+<a class="btn pri" href="check.html">Start the check</a>
+</div>
+<a class="lcg" href="check.html" aria-label="Start the Foundry Loss Check"><svg viewBox="0 0 200 116" aria-hidden="true"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#c2410c" stroke-opacity=".15" stroke-width="18" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#c2410c" stroke-width="18" stroke-linecap="round" stroke-dasharray="100 252"/></svg><strong>?</strong><span>Your loss visibility score</span></a>
 </div></section>
 
 <section class="band g" id="follow"><div class="w">
@@ -211,7 +221,6 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <label class="tick f full" style="border:0;padding:0"><input type="checkbox" id="c-consent"> I agree that Nordia may contact me about this. <i style="color:var(--melt);font-style:normal">*</i></label>
 </div>
 <p class="err" id="fErr" hidden></p>
-<p style="color:var(--muted);font-size:14.5px" id="attachNote">Your Loss Check result is added automatically if you have completed it.</p>
 <button class="btn pri" type="submit" id="sendBtn">Send my details</button>
 </form>
 <div class="done" id="done" hidden></div>
@@ -243,73 +252,29 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <div class="ctas" style="margin-top:16px"><button class="btn line" id="csvBtn" type="button">Export CSV</button><button class="btn line" id="closeStaff" type="button">Close</button></div>
 </div></section>
 
+<script src="config.js"></script>
 <script>
 {
-/* ---- Edit these before printing the QR code ---- */
-const CONFIG={
-  phone:"",          // e.g. "+91 98xxx xxxxx" (shown on the page)
-  whatsapp:"",       // digits only with country code, e.g. "9198xxxxxxxx" (enables "Send on WhatsApp")
-  email:"",          // e.g. "sales@nordia.in" (enables "Send by email")
-  formEndpoint:"",   // optional: a form service URL that accepts JSON POST (works when hosted on your own site)
-  procurementPage:"",// optional: link to your procurement product page
-  klardiPage:""      // optional: link to your KLAR-DI page
-};
-const TOPICS=[
- ["Where your money goes",[
-  [1,"Do you know your <strong>actual cost per kg</strong> of good casting, broken into metal, power, labour and rework?","Your actual cost per kg is not known","We show your cost per kg, split into metal, power, labour and rework"],
-  [2,"Do you know which <strong>grade, product or customer</strong> gives you profit, and which ones run at a loss?","You can't see which products or customers lose money","We show profit and loss by grade, product and customer"]]],
- ["Loss inside the process",[
-  [3,"Do you know how much time metal or castings <strong>wait between steps</strong> (furnace to pouring, knockout to heat treatment, fettling to inspection)?","Time lost waiting between process steps is not measured","We track waiting time between every step, furnace to dispatch"],
-  [4,"When material waits and cools, do you know how much <strong>extra power</strong> you spend to bring it back up to temperature?","Power spent reheating cooled material is hidden","We measure reheating energy and show how to cut it"]]],
- ["Wastage",[
-  [5,"Out of every 100 kg you melt, how many kg go out as <strong>good castings</strong>? How many come back to be melted again?","Your casting yield is not measured","We track metal melted against good castings shipped"],
-  [6,"Do you know what it costs you to <strong>remelt</strong> risers, gates, test samples and rejected castings every month?","The cost of remelting returns is not known","We show your monthly remelting cost in rupees"]]],
- ["Power",[
-  [7,"Do you know your <strong>power cost per kg</strong> of good casting, by furnace and by product?","Power cost per kg is not known","We show power cost per kg by furnace and product"],
-  [8,"Do you pay <strong>penalties or peak charges</strong> on your power bill? Do you know which activity causes them?","The cause of power penalties is not known","We find what causes peak charges and how to avoid them"]]],
- ["Proof and action",[
-  [9,"If a buyer or bank asked you to <strong>prove</strong> your process is efficient, what report would you show?","No report proves your efficiency to buyers or banks","We give you ready reports that prove your efficiency"],
-  [10,"If you could fix <strong>only one loss</strong> this year, do you know which one gives the biggest saving, and how much?","Your biggest saving is not identified","We rank your losses by the saving in rupees"]]]];
-const OPTS=[["A","I know, with numbers or a report"],["B","I have a rough idea"],["C","I don't know"]];
-const ALLQ=TOPICS.flatMap(t=>t[1]);
+const CONFIG=Object.assign({phone:"",whatsapp:"",email:"",formEndpoint:"",procurementPage:"",klardiPage:""},window.NORDIA_CONFIG||{});
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let answers={},db=null,dl=null,leads=[];
+let db=null,dl=null,leads=[];
 
 /* config-driven links */
-if(CONFIG.procurementPage.startsWith("https://"))$("procLinks").insertAdjacentHTML("afterbegin",`<a href="${esc(CONFIG.procurementPage)}">Procurement product page</a>`);
-if(CONFIG.klardiPage.startsWith("https://"))$("klarLinks").insertAdjacentHTML("afterbegin",`<a href="${esc(CONFIG.klardiPage)}">KLAR-DI product page</a>`);
+if(String(CONFIG.procurementPage).startsWith("https://"))$("procLinks").insertAdjacentHTML("afterbegin",`<a href="${esc(CONFIG.procurementPage)}">Procurement product page</a>`);
+if(String(CONFIG.klardiPage).startsWith("https://"))$("klarLinks").insertAdjacentHTML("afterbegin",`<a href="${esc(CONFIG.klardiPage)}">KLAR-DI product page</a>`);
 const reach=[];if(CONFIG.phone)reach.push(`Phone: <a href="tel:${esc(CONFIG.phone.replace(/\s/g,""))}">${esc(CONFIG.phone)}</a>`);if(CONFIG.email)reach.push(`Email: <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>`);
 if(reach.length)$("reachTxt").innerHTML=reach.join("<br>");
-
-/* questionnaire */
-$("qs").innerHTML=TOPICS.map(([name,qs],i)=>`<div class="topic"><h3>${i+1}. ${name}</h3>${qs.map(q=>`<div class="q" id="q${q[0]}"><div class="qt">${q[1]}</div><div class="opts" role="group" aria-label="Question ${q[0]}">${OPTS.map(o=>`<button type="button" class="opt" data-q="${q[0]}" data-v="${o[0]}" aria-pressed="false"><b>${o[0]}</b>${o[1]}</button>`).join("")}</div></div>`).join("")}</div>`).join("");
-function prog(){const n=Object.keys(answers).length;$("progTxt").textContent=`${n} of ${ALLQ.length} answered`;$("progBar").style.width=n/ALLQ.length*100+"%"}
-$("qs").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;answers[b.dataset.q]=b.dataset.v;
-  document.querySelectorAll(`.opt[data-q="${b.dataset.q}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));$("q"+b.dataset.q).classList.remove("miss");prog()});
-function score(){let a=0,b=0,c=0;ALLQ.forEach(q=>{const v=answers[q[0]];v==="A"?a++:v==="B"?b++:v==="C"&&c++});
-  const probs=ALLQ.filter(q=>answers[q[0]]&&answers[q[0]]!=="A").sort((x,y)=>(answers[y[0]]==="C")-(answers[x[0]]==="C")||x[0]-y[0]);
-  return{a,b,c,total:Math.round((2*a+b)/(2*ALLQ.length)*100),probs}}
-function gauge(p){const len=Math.PI*80,col=p<40?"#dc2626":p<70?"#d97706":"#15803d";
-  return`<svg viewBox="0 0 200 116" role="img" aria-label="Loss visibility score ${p} out of 100"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="18" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${len*p/100} ${len}"/></svg>`}
-$("seeBtn").onclick=()=>{const miss=ALLQ.filter(q=>!answers[q[0]]);miss.forEach(q=>$("q"+q[0]).classList.add("miss"));
-  if(miss.length){$("qErr").hidden=false;$("q"+miss[0][0]).scrollIntoView({behavior:"smooth",block:"center"});return}
-  $("qErr").hidden=true;const R=score(),top=R.probs.slice(0,3);
-  $("result").innerHTML=`<div class="gauge">${gauge(R.total)}<div><strong>${R.total}</strong><span>Loss visibility score out of 100</span></div></div>
-  <div>${R.probs.length?`<h3 style="font-size:30px">${R.probs.length===1?"1 loss":R.probs.length+" losses"} you can't see today</h3><ol class="probs">${top.map(q=>`<li><b>${q[2]}.</b><span>${q[3]}.</span></li>`).join("")}</ol>${R.probs.length>3?`<p style="color:var(--muted);margin:0 0 14px">${R.probs.length-3} more in your full report.</p>`:""}`:`<h3 style="font-size:30px">You already measure your key losses.</h3><p>Let's find the next level of savings together.</p>`}
-  <a class="btn pri" href="#follow" id="toFollow">Get my full report and a plant visit</a></div>`;
-  $("result").hidden=false;document.querySelector('input[name=int][value="Foundry Analytics"]').checked=true;$("result").scrollIntoView({behavior:"smooth",block:"start"})};
 
 /* interest shortcuts */
 document.addEventListener("click",e=>{const a=e.target.closest("[data-interest]");if(!a)return;const box=document.querySelector(`input[name=int][value="${a.dataset.interest}"]`);if(box)box.checked=true;if(a.dataset.interest==="Procurement"){const r=document.querySelector('input[name=visit][value="Demo at D96"]');if(r)r.checked=true}});
 
 /* follow-up form */
-function record(){const v=id=>$(id).value.trim();const R=score();const done=Object.keys(answers).length===ALLQ.length;
+function record(){const v=id=>$(id).value.trim();
   return{createdAt:Date.now(),name:v("c-name"),role:v("c-role"),phone:v("c-phone"),email:v("c-email"),company:v("c-company"),
     interests:[...document.querySelectorAll("input[name=int]:checked")].map(x=>x.value).join(", "),
     nextStep:(document.querySelector("input[name=visit]:checked")||{}).value||"",notes:v("c-notes"),
-    score:done?R.total:null,mainProblem:done&&R.probs[0]?R.probs[0][2]:"",problems:done?R.probs.map(q=>q[2]).join("; "):"",
-    answers:done?Object.fromEntries(ALLQ.map(q=>["Q"+q[0],answers[q[0]]])):{} ,source:"QR landing page"}}
+    score:null,mainProblem:"",problems:"",answers:{},source:"Landing page form"}}
 function summary(r){return`New enquiry from Stall D96 page\nName: ${r.name}${r.role?" ("+r.role+")":""}\nCompany: ${r.company}\nMobile: ${r.phone}${r.email?"\nEmail: "+r.email:""}\nInterested in: ${r.interests||"-"}\nNext step: ${r.nextStep}${r.score!=null?`\nLoss Check score: ${r.score}/100\nMain problem: ${r.mainProblem||"-"}`:""}${r.notes?"\nNotes: "+r.notes:""}`}
 $("lead").addEventListener("submit",async e=>{e.preventDefault();const r=record(),miss=[];
   if(!r.name)miss.push("your name");if(!r.company)miss.push("company name");if(!/^[+\d][\d\s-]{7,}$/.test(r.phone))miss.push("a valid mobile number");
@@ -318,7 +283,7 @@ $("lead").addEventListener("submit",async e=>{e.preventDefault();const r=record(
   $("fErr").hidden=true;$("sendBtn").disabled=true;$("sendBtn").textContent="Saving…";
   let saved=false;
   if(db){try{await db.collection("leads").add(r);saved=true}catch(err){}}
-  if(!saved&&CONFIG.formEndpoint.startsWith("https://")){try{const res=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});saved=res.ok}catch(err){}}
+  if(!saved&&String(CONFIG.formEndpoint).startsWith("https://")){try{const res=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});saved=res.ok}catch(err){}}
   const text=summary(r),btns=[];
   if(CONFIG.whatsapp)btns.push(`<a class="btn wa" href="https://wa.me/${esc(CONFIG.whatsapp.replace(/\D/g,""))}?text=${encodeURIComponent(text)}">Send on WhatsApp</a>`);
   if(CONFIG.email)btns.push(`<a class="btn line" href="mailto:${esc(CONFIG.email)}?subject=${encodeURIComponent("Enquiry from Stall D96: "+r.company)}&body=${encodeURIComponent(text)}">Send by email</a>`);
