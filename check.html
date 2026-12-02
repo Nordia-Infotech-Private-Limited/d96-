@@ -15,166 +15,68 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
-a{color:var(--melt)}
 .g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 nav{position:sticky;top:0;z-index:10;background:#15181c;color:#fff;padding-top:env(safe-area-inset-top,0px)}
 nav .w{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px;height:56px}
 .back{color:#e5e7eb;text-decoration:none;font-weight:600;font-size:15px}
 .logo{font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:22px;letter-spacing:.05em;color:#fff;text-decoration:none;margin-left:auto}
 .chip{border:2px solid #ff7a3d;color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px;white-space:nowrap}
-main{max-width:760px;margin:0 auto;padding-block:24px 48px}
-.card{background:var(--bg);border-radius:16px;padding:clamp(18px,4vw,30px);box-shadow:0 2px 10px rgba(21,24,28,.06)}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-size:14.5px;color:var(--muted)}
-.bar{height:8px;background:var(--panel);border-radius:4px;overflow:hidden;margin-bottom:22px}
-.bar i{display:block;height:100%;background:var(--melt);transition:width .3s}
-.title{font-size:clamp(28px,5vw,36px);margin-bottom:4px}
-.sub{color:var(--muted);margin:0 0 18px}
-.q{padding:16px 0;border-top:1px solid var(--line)}
+.prog{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:9;background:var(--page);padding-block:10px}
+.prog .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--muted)}
+.bar{flex:1;height:8px;background:color-mix(in srgb,var(--melt) 15%,transparent);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--melt);width:0;transition:width .3s}
+main{max-width:760px;margin:0 auto;padding-block:8px 48px}
+.intro{margin:10px 0 18px}
+.intro h1{font-size:clamp(30px,6vw,40px)}
+.intro p{margin:8px 0 0;color:var(--muted)}
+.topic{background:var(--bg);border-radius:16px;padding:clamp(16px,4vw,24px);margin-top:14px;box-shadow:0 2px 10px rgba(21,24,28,.06)}
+.topic h2{font-size:22px;display:flex;align-items:center;gap:10px}
+.topic h2 span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--melt);color:#fff;font-size:15px}
+.q{padding:14px 0 4px;border-top:1px solid var(--line);margin-top:14px}
 .q.miss .qt{color:#dc2626}
-.qt{font-size:18px;font-weight:600;margin-bottom:12px;display:flex;gap:10px}
-.qt span{flex:none;font:800 18px "Barlow Semi Condensed",sans-serif;color:var(--melt)}
+.qt{font-size:17px;font-weight:600;margin-bottom:12px;display:flex;gap:10px}
+.qt b{flex:none;font:800 17px "Barlow Semi Condensed",sans-serif;color:var(--melt)}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.opt{display:flex;gap:10px;align-items:center;min-height:54px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 15.5px/1.3 Barlow,sans-serif;text-align:left;cursor:pointer}
-.opt b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel)}
+.opt{display:flex;gap:10px;align-items:center;min-height:52px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 15px/1.3 Barlow,sans-serif;text-align:left;cursor:pointer}
+.opt b{flex:none;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--panel)}
 .opt[aria-pressed=true]{border-color:var(--melt);background:var(--meltSoft)}
 .opt[aria-pressed=true] b{background:var(--melt);color:#fff}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:10px;border:2px solid transparent;font:700 16px Barlow,sans-serif;text-decoration:none;cursor:pointer}
-.btn.pri{background:#c2410c;color:#fff}
-.btn.line{border-color:var(--line);background:var(--bg);color:var(--ink)}
-.btn.wa{background:#15803d;color:#fff}
-.btn:focus-visible,.opt:focus-visible{outline:3px solid #ff7a3d;outline-offset:2px}
-.err{color:#dc2626;font-weight:600;font-size:15px;margin:12px 0 0}
-.gauge{position:relative;max-width:260px;margin:0 auto 10px}
-.gauge svg{width:100%;display:block}
-.gauge div{position:absolute;left:0;right:0;bottom:2px;text-align:center}
-.gauge strong{display:block;font:800 58px/1 "Barlow Semi Condensed",sans-serif}
-.gauge span{font-size:13.5px;color:var(--muted)}
-.probs{list-style:none;padding:0;margin:14px 0 6px;display:grid;gap:12px}
-.probs li{border-left:4px solid #dc2626;padding-left:12px}
-.probs b{display:block}
-.probs span{color:var(--muted);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
-.f{display:grid;gap:6px}
-.f.full{grid-column:1/-1}
-label,.lbl{font-weight:600;font-size:15px}
-label i,.lbl i{color:var(--melt);font-style:normal}
-input,select,textarea{font:16px Barlow,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
-.ticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tick{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:9px;padding:11px 12px;font-weight:500}
-.tick input{width:18px;height:18px;flex:none}
-pre{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:14px;font:15px/1.5 Barlow,sans-serif}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid #ff7a3d;outline-offset:2px}
+.go{margin-top:22px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 22px;border-radius:10px;border:0;font:700 17px Barlow,sans-serif;text-decoration:none;cursor:pointer;background:#c2410c;color:#fff}
+.err{color:#dc2626;font-weight:600;font-size:15px;margin:0;text-align:center}
 .foot{text-align:center;color:var(--muted);font-size:14px;margin-top:18px}
-@media(max-width:600px){.opts,.grid,.ticks{grid-template-columns:1fr}}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
 <nav class="g"><div class="w"><a class="back" href="index.html">← Back</a><a class="logo" href="index.html">NORDIA</a><span class="chip">Stall D96</span></div></nav>
-<main class="g"><div class="card" id="app" aria-live="polite"></div><p class="foot">Nordia Infotech · Coimbatore · Find us at Stall D96</p></main>
-<script src="config.js?v=2"></script>
+<div class="prog g"><div class="in"><span id="count">0 of 10 answered</span><div class="bar"><i id="bar"></i></div></div></div>
+<main class="g">
+<div class="intro"><h1>2-minute Foundry Loss Check</h1><p>10 questions on 5 topics. Choose the answer that is true for your plant today.</p></div>
+<div id="qs"></div>
+<div class="go"><p class="err" id="err" hidden>Please answer every question. The ones missing are marked in red.</p><button class="btn" id="see" type="button">See my result</button></div>
+<p class="foot">Nordia Infotech · Stall D96 · CODISSIA Trade Fair Complex, Coimbatore</p>
+</main>
+<script src="questions.js?v=1"></script>
 <script>
 {
-const CONFIG=Object.assign({phone:"",whatsapp:"",email:"",formEndpoint:""},window.NORDIA_CONFIG||{});
-const TOPICS=[
- ["Where your money goes",[
-  [1,"Do you know your <strong>actual cost per kg</strong> of good casting, broken into metal, power, labour and rework?","Your actual cost per kg is not known","We show your cost per kg, split into metal, power, labour and rework"],
-  [2,"Do you know which <strong>grade, product or customer</strong> gives you profit, and which ones run at a loss?","You can't see which products or customers lose money","We show profit and loss by grade, product and customer"]]],
- ["Loss inside the process",[
-  [3,"Do you know how much time metal or castings <strong>wait between steps</strong> (furnace to pouring, knockout to heat treatment, fettling to inspection)?","Time lost waiting between process steps is not measured","We track waiting time between every step, furnace to dispatch"],
-  [4,"When material waits and cools, do you know how much <strong>extra power</strong> you spend to bring it back up to temperature?","Power spent reheating cooled material is hidden","We measure reheating energy and show how to cut it"]]],
- ["Wastage",[
-  [5,"Out of every 100 kg you melt, how many kg go out as <strong>good castings</strong>? How many come back to be melted again?","Your casting yield is not measured","We track metal melted against good castings shipped"],
-  [6,"Do you know what it costs you to <strong>remelt</strong> risers, gates, test samples and rejected castings every month?","The cost of remelting returns is not known","We show your monthly remelting cost in rupees"]]],
- ["Power",[
-  [7,"Do you know your <strong>power cost per kg</strong> of good casting, by furnace and by product?","Power cost per kg is not known","We show power cost per kg by furnace and product"],
-  [8,"Do you pay <strong>penalties or peak charges</strong> on your power bill? Do you know which activity causes them?","The cause of power penalties is not known","We find what causes peak charges and how to avoid them"]]],
- ["Proof and action",[
-  [9,"If a buyer or bank asked you to <strong>prove</strong> your process is efficient, what report would you show?","No report proves your efficiency to buyers or banks","We give you ready reports that prove your efficiency"],
-  [10,"If you could fix <strong>only one loss</strong> this year, do you know which one gives the biggest saving, and how much?","Your biggest saving is not identified","We rank your losses by the saving in rupees"]]]];
-const OPTS=[["A","I know, with numbers or a report"],["B","I have a rough idea"],["C","I don't know"]];
-const ALLQ=TOPICS.flatMap(t=>t[1]);
-const app=document.getElementById("app");
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let S={step:0,answers:{},contact:{}},db=null;
-const KEY="nordia-d96-check";
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function go(step){S.step=step;persist();render();window.scrollTo({top:0,behavior:"smooth"})}
-function score(){let a=0,b=0;ALLQ.forEach(q=>{const v=S.answers[q[0]];if(v==="A")a++;if(v==="B")b++});
-  const probs=ALLQ.filter(q=>S.answers[q[0]]&&S.answers[q[0]]!=="A").sort((x,y)=>(S.answers[y[0]]==="C")-(S.answers[x[0]]==="C")||x[0]-y[0]);
-  return{total:Math.round((2*a+b)/(2*ALLQ.length)*100),probs}}
-function gauge(p){const len=Math.PI*80,col=p<40?"#dc2626":p<70?"#d97706":"#15803d";
-  return`<svg viewBox="0 0 200 116" role="img" aria-label="Loss visibility score ${p} out of 100"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="18" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${len*p/100} ${len}"/></svg>`}
-
-function renderTopic(){const i=S.step,[name,qs]=TOPICS[i],n=Object.keys(S.answers).length;
-  app.innerHTML=`<div class="top"><span>Step ${i+1} of ${TOPICS.length}</span><span>${n} of ${ALLQ.length} answered</span></div>
-  <div class="bar"><i style="width:${(i)/TOPICS.length*100}%"></i></div>
-  <h1 class="title">${name}</h1><p class="sub">Choose the answer that is true for your plant today.</p>
-  ${qs.map(q=>`<div class="q" id="q${q[0]}"><div class="qt"><span>Q${q[0]}</span><div>${q[1]}</div></div><div class="opts" role="group" aria-label="Question ${q[0]}">${OPTS.map(o=>`<button type="button" class="opt" data-q="${q[0]}" data-v="${o[0]}" aria-pressed="${S.answers[q[0]]===o[0]}"><b>${o[0]}</b>${o[1]}</button>`).join("")}</div></div>`).join("")}
-  <p class="err" id="err" hidden>Please answer both questions to continue.</p>
-  <div class="nav">${i?`<button class="btn line" id="prev" type="button">Back</button>`:`<a class="btn line" href="index.html">Cancel</a>`}<button class="btn pri" id="next" type="button">${i===TOPICS.length-1?"See my result":"Next"}</button></div>`;
-  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.answers[b.dataset.q]=b.dataset.v;persist();
-    app.querySelectorAll(`.opt[data-q="${b.dataset.q}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("q"+b.dataset.q).classList.remove("miss");
-    app.querySelector(".top span:last-child").textContent=`${Object.keys(S.answers).length} of ${ALLQ.length} answered`});
-  if(i)document.getElementById("prev").onclick=()=>go(i-1);
-  document.getElementById("next").onclick=()=>{const miss=qs.filter(q=>!S.answers[q[0]]);miss.forEach(q=>document.getElementById("q"+q[0]).classList.add("miss"));
-    if(miss.length){document.getElementById("err").hidden=false;return}go(i+1)}}
-
-function renderResult(){const R=score(),top=R.probs.slice(0,3);
-  app.innerHTML=`<div class="bar"><i style="width:100%"></i></div>
-  <div class="gauge">${gauge(R.total)}<div><strong>${R.total}</strong><span>Loss visibility score out of 100</span></div></div>
-  ${R.probs.length?`<h1 class="title" style="text-align:center">${R.probs.length===1?"1 loss":R.probs.length+" losses"} you can't see today</h1>
-  <ol class="probs">${top.map(q=>`<li><b>${q[2]}.</b><span>${q[3]}.</span></li>`).join("")}</ol>
-  ${R.probs.length>3?`<p class="sub">${R.probs.length-3} more in your full report.</p>`:""}`
-  :`<h1 class="title" style="text-align:center">You already measure your key losses.</h1><p class="sub" style="text-align:center">Let's find the next level of savings together.</p>`}
-  <div class="nav"><button class="btn line" id="prev" type="button">Change answers</button><button class="btn pri" id="next" type="button">Get my full report</button></div>`;
-  document.getElementById("prev").onclick=()=>go(0);document.getElementById("next").onclick=()=>go(TOPICS.length+1)}
-
-function renderForm(){const c=S.contact,v=k=>esc(c[k]||"");
-  const radio=(val,label)=>`<label class="tick"><input type="radio" name="visit" value="${val}" ${c.visit===val?"checked":""}> ${label}</label>`;
-  app.innerHTML=`<h1 class="title">Your details</h1><p class="sub">We'll send your full report and plan the next step. Fields marked <i style="color:var(--melt);font-style:normal">*</i> are required.</p>
-  <form id="form" novalidate><div class="grid">
-  <div class="f"><label for="c-name">Full name <i>*</i></label><input id="c-name" autocomplete="name" value="${v("c-name")}"></div>
-  <div class="f"><label for="c-role">Designation</label><select id="c-role"><option value="">Select</option>${["Owner / Managing Director","Director","Plant head / GM","Production head","Quality head","Maintenance head","Finance / Accounts","Purchase","Other"].map(o=>`<option${c["c-role"]===o?" selected":""}>${o}</option>`).join("")}</select></div>
-  <div class="f"><label for="c-phone">Mobile number <i>*</i></label><input id="c-phone" type="tel" inputmode="tel" autocomplete="tel" value="${v("c-phone")}"></div>
-  <div class="f"><label for="c-email">Email</label><input id="c-email" type="email" autocomplete="email" value="${v("c-email")}"></div>
-  <div class="f full"><label for="c-company">Company name <i>*</i></label><input id="c-company" autocomplete="organization" value="${v("c-company")}"></div>
-  <div class="f full"><span class="lbl">Next step <i>*</i></span><div class="ticks" role="radiogroup">${radio("Plant visit","Visit my plant")}${radio("Call me","Call me first")}${radio("Demo at D96","Meet at Stall D96")}${radio("Send report","Just send the report")}</div></div>
-  <label class="tick f full" style="border:0;padding:0"><input type="checkbox" id="c-consent" ${c["c-consent"]?"checked":""}> I agree that Nordia may contact me about this. <i style="color:var(--melt);font-style:normal">*</i></label>
-  </div><p class="err" id="err" hidden></p>
-  <div class="nav"><button class="btn line" id="prev" type="button">Back to result</button><button class="btn pri" type="submit" id="send">Send my details</button></div></form>`;
-  const form=document.getElementById("form");
-  const keep=()=>{form.querySelectorAll("input,select").forEach(el=>{if(el.type==="radio"){if(el.checked)S.contact.visit=el.value}else S.contact[el.id]=el.type==="checkbox"?el.checked:el.value.trim()});persist()};
-  form.addEventListener("input",keep);form.addEventListener("change",keep);
-  document.getElementById("prev").onclick=()=>{keep();go(TOPICS.length)};
-  form.onsubmit=async e=>{e.preventDefault();keep();const c=S.contact,miss=[];
-    if(!c["c-name"])miss.push("your name");if(!c["c-company"])miss.push("company name");if(!/^[+\d][\d\s-]{7,}$/.test(c["c-phone"]||""))miss.push("a valid mobile number");
-    if(c["c-email"]&&!/^\S+@\S+\.\S+$/.test(c["c-email"]))miss.push("a valid email");if(!c.visit)miss.push("a next step");if(!c["c-consent"])miss.push("your agreement to be contacted");
-    const err=document.getElementById("err");if(miss.length){err.textContent="Please add "+miss.join(", ")+".";err.hidden=false;return}
-    const btn=document.getElementById("send");btn.disabled=true;btn.textContent="Saving…";
-    const R=score(),r={createdAt:Date.now(),name:c["c-name"],role:c["c-role"]||"",phone:c["c-phone"],email:c["c-email"]||"",company:c["c-company"],interests:"Foundry Analytics",nextStep:c.visit,notes:"",
-      score:R.total,mainProblem:R.probs[0]?R.probs[0][2]:"",problems:R.probs.map(q=>q[2]).join("; "),answers:Object.fromEntries(ALLQ.map(q=>["Q"+q[0],S.answers[q[0]]])),source:"Loss Check page"};
-    let saved=false;
-    if(db){try{await db.collection("leads").add(r);saved=true}catch(e){}}
-    if(!saved&&String(CONFIG.formEndpoint).startsWith("https://")){try{const res=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});if(res.ok){let j={};try{j=await res.json()}catch(x){}saved=j.ok===true;if(!saved)console.warn("Form endpoint did not confirm the save",j)}}catch(e){console.warn("Form endpoint unreachable",e)}}
-    S.saved=saved;S.record=r;go(TOPICS.length+2)}}
-
-function renderDone(){const r=S.record||{},first=esc((r.name||"").split(" ")[0]);
-  const text=`Foundry Loss Check from Stall D96 page\nName: ${r.name}${r.role?" ("+r.role+")":""}\nCompany: ${r.company}\nMobile: ${r.phone}${r.email?"\nEmail: "+r.email:""}\nNext step: ${r.nextStep}\nScore: ${r.score}/100\nMain problem: ${r.mainProblem||"-"}`;
-  const btns=[];
-  if(CONFIG.whatsapp)btns.push(`<a class="btn wa" href="https://wa.me/${esc(String(CONFIG.whatsapp).replace(/\D/g,""))}?text=${encodeURIComponent(text)}">Send on WhatsApp</a>`);
-  if(CONFIG.email)btns.push(`<a class="btn line" href="mailto:${esc(CONFIG.email)}?subject=${encodeURIComponent("Foundry Loss Check: "+(r.company||""))}&body=${encodeURIComponent(text)}">Send by email</a>`);
-  app.innerHTML=S.saved
-    ?`<h1 class="title">Thank you, ${first}.</h1><p>Our team has your details and your score of <strong>${esc(r.score)} out of 100</strong>. We'll be in touch about: ${esc(String(r.nextStep).toLowerCase())}.</p><p>Come and see us at <strong>Stall D96</strong>.</p>`
-    :`<h1 class="title">One last step, ${first}.</h1><p>${btns.length?"Tap below to send your details and result to our team.":"Please show this screen at Stall D96 so our team can note your details."}</p>${btns.length?`<div class="nav" style="justify-content:flex-start">${btns.join("")}</div>`:""}<pre>${esc(text)}</pre>`;
-  app.insertAdjacentHTML("beforeend",`<div class="nav"><a class="btn line" href="index.html">Back to Nordia</a><button class="btn line" id="again" type="button">Start a new check</button></div>`);
-  document.getElementById("again").onclick=()=>{S={step:0,answers:{},contact:{}};persist();render();window.scrollTo(0,0)}}
-
-function render(){const s=S.step;if(s<TOPICS.length)renderTopic();else if(s===TOPICS.length)renderResult();else if(s===TOPICS.length+1)renderForm();else renderDone()}
-function start(saved){if(saved&&typeof saved.step==="number")S=saved;else{try{const l=JSON.parse(localStorage.getItem(KEY)||"null");if(l&&typeof l.step==="number"&&l.step<TOPICS.length+2)S=l}catch(e){}}render()}
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
-if(window.claude?.use)window.claude.use("db").then(x=>{db=x}).catch(()=>{});
+const TOPICS=window.NORDIA_TOPICS,OPTS=window.NORDIA_OPTS,ALLQ=TOPICS.flatMap(t=>t[1]);
+const KEY="nordia-d96-answers";
+let answers={};
+try{answers=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){answers={}}
+const fromUrl=new URLSearchParams(location.search).get("a");
+if(fromUrl&&/^[ABC]{10}$/.test(fromUrl))ALLQ.forEach((q,i)=>answers[q[0]]=fromUrl[i]);
+document.getElementById("qs").innerHTML=TOPICS.map(([name,qs],i)=>`<section class="topic"><h2><span>${i+1}</span>${name}</h2>${qs.map(q=>`<div class="q" id="q${q[0]}"><div class="qt"><b>Q${q[0]}</b><div>${q[1]}</div></div><div class="opts" role="group" aria-label="Question ${q[0]}">${OPTS.map(o=>`<button type="button" class="opt" data-q="${q[0]}" data-v="${o[0]}" aria-pressed="${answers[q[0]]===o[0]}"><b>${o[0]}</b>${o[1]}</button>`).join("")}</div></div>`).join("")}</section>`).join("");
+function prog(){const n=ALLQ.filter(q=>answers[q[0]]).length;document.getElementById("count").textContent=`${n} of ${ALLQ.length} answered`;document.getElementById("bar").style.width=n/ALLQ.length*100+"%"}
+prog();
+document.getElementById("qs").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;answers[b.dataset.q]=b.dataset.v;
+  try{localStorage.setItem(KEY,JSON.stringify(answers))}catch(x){}
+  document.querySelectorAll(`.opt[data-q="${b.dataset.q}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("q"+b.dataset.q).classList.remove("miss");prog()});
+document.getElementById("see").onclick=()=>{const miss=ALLQ.filter(q=>!answers[q[0]]);miss.forEach(q=>document.getElementById("q"+q[0]).classList.add("miss"));
+  if(miss.length){document.getElementById("err").hidden=false;document.getElementById("q"+miss[0][0]).scrollIntoView({behavior:"smooth",block:"center"});return}
+  location.href="result.html?a="+ALLQ.map(q=>answers[q[0]]).join("")};
 }
 </script>
 </body>

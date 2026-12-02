@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your Foundry Loss Check result</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--page:light-dark(#fff1e7,#1a1410);--ink:light-dark(#15181c,#eceef0);--muted:light-dark(#4b5563,#a3abb3);--line:light-dark(#dde1e5,#2e3439);--panel:light-dark(#f4f5f7,#1b1e21);--melt:light-dark(#c2410c,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+a{color:var(--melt)}
+.g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:0;z-index:10;background:#15181c;color:#fff;padding-top:env(safe-area-inset-top,0px)}
+nav .w{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px;height:56px}
+.back{color:#e5e7eb;text-decoration:none;font-weight:600;font-size:15px}
+.logo{font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:22px;letter-spacing:.05em;color:#fff;text-decoration:none;margin-left:auto}
+.chip{border:2px solid #ff7a3d;color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding-block:20px 48px;display:grid;gap:16px}
+.card{background:var(--bg);border-radius:16px;padding:clamp(18px,4vw,28px);box-shadow:0 2px 10px rgba(21,24,28,.06)}
+.gauge{position:relative;max-width:260px;margin:0 auto 8px}
+.gauge svg{width:100%;display:block}
+.gauge div{position:absolute;left:0;right:0;bottom:0;text-align:center}
+.gauge strong{display:block;font:800 58px/1 "Barlow Semi Condensed",sans-serif}
+.gauge span{font-size:13.5px;color:var(--muted)}
+.head{text-align:center;font-size:clamp(28px,5.5vw,36px);margin-top:6px}
+.probs{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+.probs li{border-left:4px solid #dc2626;padding-left:12px}
+.probs b{display:block}
+.probs span{color:var(--muted);font-size:15px}
+.more{color:var(--muted);margin:12px 0 0}
+.edit{display:inline-block;margin-top:12px;font-weight:600;font-size:15px}
+.ftitle{font-size:clamp(26px,5vw,32px)}
+.fsub{color:var(--muted);margin:6px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.f{display:grid;gap:6px}
+.f.full{grid-column:1/-1}
+label,.lbl{font-weight:600;font-size:15px}
+label i,.lbl i{color:var(--melt);font-style:normal}
+input,select{font:16px Barlow,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
+.ticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tick{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:9px;padding:11px 12px;font-weight:500}
+.tick input{width:18px;height:18px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 22px;border-radius:10px;border:2px solid transparent;font:700 17px Barlow,sans-serif;text-decoration:none;cursor:pointer}
+.btn.pri{background:#c2410c;color:#fff;width:100%;margin-top:18px}
+.btn.line{border-color:var(--line);background:var(--bg);color:var(--ink)}
+.btn.wa{background:#15803d;color:#fff}
+.btn:focus-visible{outline:3px solid #ff7a3d;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.err{color:#dc2626;font-weight:600;font-size:15px;margin:12px 0 0}
+pre{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:14px;font:15px/1.5 Barlow,sans-serif}
+.event{background:#15181c;color:#fff;border-radius:16px;padding:18px 22px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.event b{font:800 46px/.95 "Barlow Semi Condensed",sans-serif;color:#ff7a3d}
+.event p{margin:0;color:#e5e7eb;font-size:15px}
+.event a{color:#ffb38a;font-weight:600}
+@media(max-width:600px){.grid,.ticks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="g"><div class="w"><a class="back" href="check.html">← Answers</a><a class="logo" href="index.html">NORDIA</a><span class="chip">Stall D96</span></div></nav>
+<main class="g">
+<section class="card" id="result" aria-live="polite"></section>
+<section class="card" id="formCard">
+<h2 class="ftitle">Get your full report</h2>
+<p class="fsub">Leave your details and our team will send the full report and plan the next step. Fields marked <i style="color:var(--melt);font-style:normal">*</i> are required.</p>
+<form id="form" novalidate><div class="grid">
+<div class="f"><label for="c-name">Full name <i>*</i></label><input id="c-name" autocomplete="name"></div>
+<div class="f"><label for="c-role">Designation</label><select id="c-role"><option value="">Select</option><option>Owner / Managing Director</option><option>Director</option><option>Plant head / GM</option><option>Production head</option><option>Quality head</option><option>Maintenance head</option><option>Finance / Accounts</option><option>Purchase</option><option>Other</option></select></div>
+<div class="f"><label for="c-phone">Mobile number <i>*</i></label><input id="c-phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+<div class="f"><label for="c-email">Email</label><input id="c-email" type="email" autocomplete="email"></div>
+<div class="f full"><label for="c-company">Company name <i>*</i></label><input id="c-company" autocomplete="organization"></div>
+<div class="f full"><span class="lbl">Next step <i>*</i></span><div class="ticks" role="radiogroup">
+<label class="tick"><input type="radio" name="visit" value="Plant visit"> Visit my plant</label>
+<label class="tick"><input type="radio" name="visit" value="Call me"> Call me first</label>
+<label class="tick"><input type="radio" name="visit" value="Demo at D96"> Meet at Stall D96</label>
+<label class="tick"><input type="radio" name="visit" value="Send report"> Just send the report</label></div></div>
+<label class="tick f full" style="border:0;padding:0"><input type="checkbox" id="c-consent"> <span>I agree that Nordia may contact me about this. <i style="color:var(--melt);font-style:normal">*</i></span></label>
+</div>
+<p class="err" id="err" hidden></p>
+<button class="btn pri" type="submit" id="send">Send my details</button>
+</form>
+</section>
+<section class="card" id="done" hidden></section>
+<section class="event"><b>D96</b><div><p><strong>Visit us at Stall D96</strong> · Products of PSG Products</p><p>9 to 13 December 2026 · CODISSIA Trade Fair Complex, GV Fair Grounds, Coimbatore · <a href="https://www.google.com/maps/search/?api=1&amp;query=CODISSIA+Trade+Fair+Complex+Coimbatore">Map</a></p></div></section>
+</main>
+<script src="questions.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script>
+{
+const CONFIG=Object.assign({whatsapp:"",email:"",formEndpoint:""},window.NORDIA_CONFIG||{});
+const TOPICS=window.NORDIA_TOPICS,ALLQ=TOPICS.flatMap(t=>t[1]);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const a=new URLSearchParams(location.search).get("a")||"";
+let db=null;
+if(!/^[ABC]{10}$/.test(a)){
+  $("result").innerHTML=`<h1 class="head">No answers found</h1><p class="fsub" style="text-align:center">Please take the 2-minute check first.</p><p style="text-align:center"><a class="btn line" href="check.html">Start the check</a></p>`;
+  $("formCard").hidden=true;
+} else {
+  const answers=Object.fromEntries(ALLQ.map((q,i)=>[q[0],a[i]]));
+  let A=0,B=0;ALLQ.forEach(q=>{if(answers[q[0]]==="A")A++;if(answers[q[0]]==="B")B++});
+  const total=Math.round((2*A+B)/(2*ALLQ.length)*100);
+  const probs=ALLQ.filter(q=>answers[q[0]]!=="A").sort((x,y)=>(answers[y[0]]==="C")-(answers[x[0]]==="C")||x[0]-y[0]);
+  const top=probs.slice(0,3),len=Math.PI*80,col=total<40?"#dc2626":total<70?"#d97706":"#15803d";
+  $("result").innerHTML=`<div class="gauge"><svg viewBox="0 0 200 116" role="img" aria-label="Loss visibility score ${total} out of 100"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="18" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${len*total/100} ${len}"/></svg><div><strong>${total}</strong><span>Loss visibility score out of 100</span></div></div>
+  ${probs.length?`<h1 class="head">${probs.length===1?"1 loss":probs.length+" losses"} you can't see today</h1><ol class="probs">${top.map(q=>`<li><b>${q[2]}.</b><span>${q[3]}.</span></li>`).join("")}</ol>${probs.length>3?`<p class="more">${probs.length-3} more in your full report.</p>`:""}`
+  :`<h1 class="head">You already measure your key losses.</h1><p class="more" style="text-align:center">Let's find the next level of savings together.</p>`}
+  <a class="edit" href="check.html?a=${a}">Change my answers</a>`;
+
+  $("form").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id).value.trim(),miss=[];
+    const r={createdAt:Date.now(),name:v("c-name"),role:v("c-role"),phone:v("c-phone"),email:v("c-email"),company:v("c-company"),interests:"Foundry Analytics",
+      nextStep:(document.querySelector("input[name=visit]:checked")||{}).value||"",notes:"",score:total,mainProblem:probs[0]?probs[0][2]:"",problems:probs.map(q=>q[2]).join("; "),
+      answers:Object.fromEntries(ALLQ.map(q=>["Q"+q[0],answers[q[0]]])),source:"Loss Check"};
+    if(!r.name)miss.push("your name");if(!r.company)miss.push("company name");if(!/^[+\d][\d\s-]{7,}$/.test(r.phone))miss.push("a valid mobile number");
+    if(r.email&&!/^\S+@\S+\.\S+$/.test(r.email))miss.push("a valid email");if(!r.nextStep)miss.push("a next step");if(!$("c-consent").checked)miss.push("your agreement to be contacted");
+    if(miss.length){$("err").textContent="Please add "+miss.join(", ")+".";$("err").hidden=false;return}
+    $("err").hidden=true;$("send").disabled=true;$("send").textContent="Saving…";
+    let saved=false;
+    if(db){try{await db.collection("leads").add(r);saved=true}catch(x){}}
+    if(!saved&&String(CONFIG.formEndpoint).startsWith("https://")){try{const res=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});if(res.ok){let j={};try{j=await res.json()}catch(x){}saved=j.ok===true;if(!saved)console.warn("Form endpoint did not confirm the save",j)}}catch(x){console.warn("Form endpoint unreachable",x)}}
+    const first=esc(r.name.split(" ")[0]);
+    const text=`Foundry Loss Check from Stall D96 page\nName: ${r.name}${r.role?" ("+r.role+")":""}\nCompany: ${r.company}\nMobile: ${r.phone}${r.email?"\nEmail: "+r.email:""}\nNext step: ${r.nextStep}\nScore: ${r.score}/100\nMain problem: ${r.mainProblem||"-"}`;
+    const btns=[];
+    if(CONFIG.whatsapp)btns.push(`<a class="btn wa" href="https://wa.me/${esc(String(CONFIG.whatsapp).replace(/\D/g,""))}?text=${encodeURIComponent(text)}">Send on WhatsApp</a>`);
+    if(CONFIG.email)btns.push(`<a class="btn line" href="mailto:${esc(CONFIG.email)}?subject=${encodeURIComponent("Foundry Loss Check: "+r.company)}&body=${encodeURIComponent(text)}">Send by email</a>`);
+    $("done").innerHTML=(saved
+      ?`<h2 class="ftitle">Thank you, ${first}.</h2><p>Our team has your details and your score of <strong>${total} out of 100</strong>. We'll be in touch about: ${esc(r.nextStep.toLowerCase())}.</p>`
+      :`<h2 class="ftitle">One last step, ${first}.</h2><p>${btns.length?"Tap below to send your details and result to our team.":"Please show this screen at Stall D96 so our team can note your details."}</p>${btns.length?`<div class="row">${btns.join("")}</div>`:""}<pre>${esc(text)}</pre>`)
+      +`<div class="row"><a class="btn line" href="index.html">Back to Nordia</a></div>`;
+    $("formCard").hidden=true;$("done").hidden=false;$("done").scrollIntoView({behavior:"smooth",block:"start"});
+    try{localStorage.removeItem("nordia-d96-answers")}catch(x){}});
+}
+if(window.claude?.use)window.claude.use("db").then(x=>{db=x}).catch(()=>{});
+}
+</script>
+</body>
+</html>
