@@ -252,7 +252,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <div class="ctas" style="margin-top:16px"><button class="btn line" id="csvBtn" type="button">Export CSV</button><button class="btn line" id="closeStaff" type="button">Close</button></div>
 </div></section>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 {
 const CONFIG=Object.assign({phone:"",whatsapp:"",email:"",formEndpoint:"",procurementPage:"",klardiPage:""},window.NORDIA_CONFIG||{});
@@ -283,7 +283,7 @@ $("lead").addEventListener("submit",async e=>{e.preventDefault();const r=record(
   $("fErr").hidden=true;$("sendBtn").disabled=true;$("sendBtn").textContent="Saving…";
   let saved=false;
   if(db){try{await db.collection("leads").add(r);saved=true}catch(err){}}
-  if(!saved&&String(CONFIG.formEndpoint).startsWith("https://")){try{const res=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});saved=res.ok}catch(err){}}
+  if(!saved&&String(CONFIG.formEndpoint).startsWith("https://")){try{const res=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});if(res.ok){let j={};try{j=await res.json()}catch(x){}saved=j.ok===true;if(!saved)console.warn("Form endpoint did not confirm the save",j)}}catch(e){console.warn("Form endpoint unreachable",e)}}
   const text=summary(r),btns=[];
   if(CONFIG.whatsapp)btns.push(`<a class="btn wa" href="https://wa.me/${esc(CONFIG.whatsapp.replace(/\D/g,""))}?text=${encodeURIComponent(text)}">Send on WhatsApp</a>`);
   if(CONFIG.email)btns.push(`<a class="btn line" href="mailto:${esc(CONFIG.email)}?subject=${encodeURIComponent("Enquiry from Stall D96: "+r.company)}&body=${encodeURIComponent(text)}">Send by email</a>`);

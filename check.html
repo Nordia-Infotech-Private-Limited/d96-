@@ -72,7 +72,7 @@ pre{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:14px
 <body>
 <nav class="g"><div class="w"><a class="back" href="index.html">← Back</a><a class="logo" href="index.html">NORDIA</a><span class="chip">Stall D96</span></div></nav>
 <main class="g"><div class="card" id="app" aria-live="polite"></div><p class="foot">Nordia Infotech · Coimbatore · Find us at Stall D96</p></main>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 {
 const CONFIG=Object.assign({phone:"",whatsapp:"",email:"",formEndpoint:""},window.NORDIA_CONFIG||{});
@@ -156,7 +156,7 @@ function renderForm(){const c=S.contact,v=k=>esc(c[k]||"");
       score:R.total,mainProblem:R.probs[0]?R.probs[0][2]:"",problems:R.probs.map(q=>q[2]).join("; "),answers:Object.fromEntries(ALLQ.map(q=>["Q"+q[0],S.answers[q[0]]])),source:"Loss Check page"};
     let saved=false;
     if(db){try{await db.collection("leads").add(r);saved=true}catch(e){}}
-    if(!saved&&String(CONFIG.formEndpoint).startsWith("https://")){try{const res=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});saved=res.ok}catch(e){}}
+    if(!saved&&String(CONFIG.formEndpoint).startsWith("https://")){try{const res=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)});if(res.ok){let j={};try{j=await res.json()}catch(x){}saved=j.ok===true;if(!saved)console.warn("Form endpoint did not confirm the save",j)}}catch(e){console.warn("Form endpoint unreachable",e)}}
     S.saved=saved;S.record=r;go(TOPICS.length+2)}}
 
 function renderDone(){const r=S.record||{},first=esc((r.name||"").split(" ")[0]);
