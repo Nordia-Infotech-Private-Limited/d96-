@@ -1,0 +1,380 @@
+# Standalone copy of the Nordia security scan, for the PUBLIC repository d96-.
+# Public repositories cannot call reusable workflows stored in a private repository,
+# so this file holds the full scan. Keep the jobs identical to security-scan.yml.
+name: Security scan
+
+on:
+  push:
+    branches: ["**"]
+  schedule:
+    - cron: "0 8 * * *"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  # Pinned by digest; docker refuses any image whose content does not match.
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f   # v8.30.1
+  SEMGREP_IMAGE: semgrep/semgrep@sha256:25251de66c3b0fdea1c1c519bbc130170349f3da79edd517335b847f30d3c493         # 1.186.0, linux/amd64
+  OSV_IMAGE: ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde   # v2.7.1
+  SEMGREP_RULESETS: p/default
+  REPORT_ROWS: 50
+  CURL_SAFE: --proto =https --tlsv1.2 -fsSL --retry 3 --max-time 600
+
+jobs:
+  secrets:
+    name: Secrets (gitleaks, full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      findings: ${{ steps.scan.outputs.findings }}
+    steps:
+      - name: Check out code with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pull scanner image (verified by digest)
+        run: |
+          docker pull -q "$GITLEAKS_IMAGE"
+          echo "Image verified: $(docker image inspect --format '{{index .RepoDigests 0}}' "$GITLEAKS_IMAGE")"
+
+      - name: Scan (container has no network)
+        id: scan
+        run: |
+          out="$RUNNER_TEMP/out"; mkdir -p "$out"; chmod 777 "$out"
+          set +e
+          docker run --rm --network none \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="*" \
+            -v "$PWD:/repo:ro" -v "$out:/out" \
+            "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 0 \
+            --report-format json --report-path /out/gitleaks.json
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ] || [ ! -s "$out/gitleaks.json" ]; then
+            echo "::error::gitleaks did not complete (exit code $rc)"
+            exit 1
+          fi
+          # Keep only what is needed to locate and fix each finding.
+          jq '[.[] | {rule: .RuleID, description: .Description, file: .File,
+                      line: .StartLine, commit: (.Commit // "" | .[0:12]), date: .Date}]' \
+            "$out/gitleaks.json" > gitleaks-report.json
+          rm -f "$out/gitleaks.json"
+          n=$(jq 'length' gitleaks-report.json)
+          echo "findings=$n" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Secrets (gitleaks): $n finding(s)"
+            if [ "$n" -gt 0 ]; then
+              echo ""
+              echo "| Rule | File | Line | Commit |"
+              echo "| --- | --- | --- | --- |"
+              jq -r '.[] | "| \(.rule) | \(.file) | \(.line) | \(.commit[0:7]) |"' gitleaks-report.json | head -n "$REPORT_ROWS"
+              echo ""
+              echo "Secret values are never stored. Rotate every real secret listed here; deleting it from the code is not enough."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep report (no secret values)
+        if: always() && steps.scan.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
+          retention-days: 30
+
+      - name: Fail when secrets are found (enforce mode only)
+        if: steps.scan.outputs.findings != '0' && vars.SECURITY_ENFORCE == 'true'
+        run: |
+          echo "::error::gitleaks found ${{ steps.scan.outputs.findings }} possible secret(s)"
+          exit 1
+
+  sast:
+    name: Source code (Semgrep CE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      findings: ${{ steps.scan.outputs.findings }}
+      blocking: ${{ steps.scan.outputs.blocking }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pull scanner image (verified by digest)
+        run: |
+          docker pull -q "$SEMGREP_IMAGE"
+          echo "Image verified: $(docker image inspect --format '{{index .RepoDigests 0}}' "$SEMGREP_IMAGE")"
+
+      - name: Download and verify rules (download only; nothing is uploaded)
+        run: |
+          mkdir -p "$RUNNER_TEMP/rules"
+          for rs in $SEMGREP_RULESETS; do
+            f="$RUNNER_TEMP/rules/$(echo "$rs" | tr '/' '_').yml"
+            curl $CURL_SAFE "https://semgrep.dev/c/${rs}" -o "$f"
+            n=$(grep -c '^- id:\|^  - id:' "$f" || true)
+            if ! head -c 200 "$f" | grep -q 'rules:' || [ "${n:-0}" -lt 10 ]; then
+              echo "::error::Rule set $rs failed verification (not a Semgrep rules file or too few rules)"
+              exit 1
+            fi
+            echo "Rule set $rs: $n rules, sha256 $(sha256sum "$f" | cut -c1-64)" | tee -a "$RUNNER_TEMP/rules.txt"
+          done
+
+      - name: Scan (container has no network)
+        id: scan
+        run: |
+          out="$RUNNER_TEMP/out"; mkdir -p "$out"; chmod 777 "$out"
+          set +e
+          docker run --rm --network none -e SEMGREP_SEND_METRICS=off \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="*" \
+            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/rules:/rules:ro" -v "$out:/out" -w /src \
+            "$SEMGREP_IMAGE" semgrep scan --config /rules --metrics=off --disable-version-check \
+            --json --output /out/semgrep.json /src
+          rc=$?
+          set -e
+          if [ ! -s "$out/semgrep.json" ]; then
+            echo "::error::Semgrep did not complete (exit code $rc)"
+            exit 1
+          fi
+          # Drop matched code lines, metavariable values and fix suggestions; keep rule, place and guidance.
+          jq '{results: [.results[] | {rule: .check_id, severity: .extra.severity,
+                 file: (.path | sub("^/src/"; "")), line: .start.line,
+                 message: (.extra.message // "" | .[0:400]),
+                 cwe: (.extra.metadata.cwe // null), owasp: (.extra.metadata.owasp // null),
+                 confidence: (.extra.metadata.confidence // null),
+                 references: (.extra.metadata.references // [])}],
+               errors: [.errors[]? | {level: .level, type: (.type | tostring), path: (.path // null)}]}' \
+            "$out/semgrep.json" > semgrep-report.json
+          rm -f "$out/semgrep.json"
+          total=$(jq '.results | length' semgrep-report.json)
+          blocking=$(jq '[.results[] | select(.severity == "ERROR")] | length' semgrep-report.json)
+          echo "findings=$total" >> "$GITHUB_OUTPUT"
+          echo "blocking=$blocking" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Source code (Semgrep CE): $blocking high-severity, $total total"
+            echo ""
+            cat "$RUNNER_TEMP/rules.txt"
+            if [ "$total" -gt 0 ]; then
+              echo ""
+              echo "| Severity | Rule | File | Line |"
+              echo "| --- | --- | --- | --- |"
+              jq -r '.results | sort_by(.severity) | .[] | "| \(.severity) | \(.rule | split(".") | last) | \(.file) | \(.line) |"' \
+                semgrep-report.json | head -n "$REPORT_ROWS"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep report (no code lines)
+        if: always() && steps.scan.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semgrep-report
+          path: semgrep-report.json
+          retention-days: 30
+
+      - name: Fail on high-severity code findings (enforce mode only)
+        if: steps.scan.outputs.blocking != '0' && vars.SECURITY_ENFORCE == 'true'
+        run: |
+          echo "::error::Semgrep found ${{ steps.scan.outputs.blocking }} high-severity issue(s)"
+          exit 1
+
+  dependencies:
+    name: Dependencies (OSV-Scanner, offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      findings: ${{ steps.scan.outputs.findings }}
+      blocking: ${{ steps.scan.outputs.blocking }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pull scanner image (verified by digest)
+        run: |
+          docker pull -q "$OSV_IMAGE"
+          echo "Image verified: $(docker image inspect --format '{{index .RepoDigests 0}}' "$OSV_IMAGE")"
+
+      - name: Download and verify vulnerability databases (no package list is sent)
+        id: db
+        run: |
+          ecos=""
+          if [ -n "$(find . \( -name node_modules -o -name .git \) -prune -o \( -name package-lock.json -o -name pnpm-lock.yaml -o -name yarn.lock \) -print -quit)" ]; then
+            ecos="$ecos npm"
+          fi
+          if [ -n "$(find . \( -name .venv -o -name .git \) -prune -o \( -name 'requirements*.txt' -o -name uv.lock -o -name poetry.lock -o -name Pipfile.lock \) -print -quit)" ]; then
+            ecos="$ecos PyPI"
+          fi
+          ecos="${ecos# }"
+          echo "ecosystems=$ecos" >> "$GITHUB_OUTPUT"
+          : > "$RUNNER_TEMP/db.txt"
+          for e in $ecos; do
+            url="https://osv-vulnerabilities.storage.googleapis.com/$e/all.zip"
+            dir="$RUNNER_TEMP/osv-db/osv-scalibr/$e"; mkdir -p "$dir"
+            curl $CURL_SAFE -D "$dir/headers.txt" "$url" -o "$dir/all.zip"
+            # Verify against the checksum Google Cloud Storage publishes for the object.
+            want_md5=$(grep -i '^x-goog-hash:' "$dir/headers.txt" | grep -o 'md5=[^,[:space:]]*' | head -1 | cut -d= -f2- || true)
+            want_len=$(grep -i '^content-length:' "$dir/headers.txt" | tail -1 | tr -dc '0-9' || true)
+            have_len=$(stat -c %s "$dir/all.zip")
+            if [ -n "$want_md5" ]; then
+              have_md5=$(openssl dgst -md5 -binary "$dir/all.zip" | base64)
+              [ "$have_md5" = "$want_md5" ] || { echo "::error::$e database checksum mismatch"; exit 1; }
+              check="md5 matches Google Cloud Storage"
+            elif [ -n "$want_len" ]; then
+              [ "$have_len" = "$want_len" ] || { echo "::error::$e database size mismatch"; exit 1; }
+              check="size matches (no md5 published)"
+            else
+              check="no checksum published"
+            fi
+            unzip -tq "$dir/all.zip" > /dev/null || { echo "::error::$e database is not a valid zip"; exit 1; }
+            echo "Database $e: $((have_len / 1048576)) MB, $check, zip integrity OK, sha256 $(sha256sum "$dir/all.zip" | cut -c1-64)" | tee -a "$RUNNER_TEMP/db.txt"
+            rm -f "$dir/headers.txt"
+          done
+          chmod -R a+rwX "$RUNNER_TEMP/osv-db" 2>/dev/null || true
+
+      - name: Scan (container has no network)
+        id: scan
+        run: |
+          out="$RUNNER_TEMP/out"; mkdir -p "$out"; chmod 777 "$out"
+          if [ -z "${{ steps.db.outputs.ecosystems }}" ]; then
+            echo '{"results":[]}' > "$out/osv.json"
+          else
+            set +e
+            docker run --rm --network none \
+              -v "$PWD:/src:ro" -v "$RUNNER_TEMP/osv-db:/db" -v "$out:/out" \
+              -e OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY=/db \
+              "$OSV_IMAGE" scan source -r --offline --format json --output /out/osv.json /src
+            rc=$?
+            set -e
+            case "$rc" in
+              0|1) : ;;
+              128) echo '{"results":[]}' > "$out/osv.json" ;;
+              *) echo "::error::OSV-Scanner did not complete (exit code $rc)"; exit 1 ;;
+            esac
+          fi
+          # One row per vulnerability group (an advisory and its aliases) in one package version.
+          # Blocking = CVSS 7.0 or higher, or a known-malicious package (MAL- ids carry no CVSS score).
+          jq '[.results[]? as $r | $r.packages[]? as $p | $p.groups[]? |
+                {file: ($r.source.path // "" | sub("^/src/"; "")), package: $p.package.name,
+                 version: $p.package.version, ecosystem: $p.package.ecosystem,
+                 ids: .ids, aliases: (.aliases // []),
+                 cvss: ((.max_severity // "") | tonumber? // null),
+                 malicious: any(.ids[]; startswith("MAL-"))}]' "$out/osv.json" > osv-report.json
+          total=$(jq 'length' osv-report.json)
+          blocking=$(jq '[.[] | select(.malicious or ((.cvss // 0) >= 7))] | length' osv-report.json)
+          echo "findings=$total" >> "$GITHUB_OUTPUT"
+          echo "blocking=$blocking" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Dependencies (OSV-Scanner): $blocking high/critical or malicious, $total total"
+            echo ""
+            echo "Ecosystems checked: ${{ steps.db.outputs.ecosystems || 'none (no supported lock files)' }}"
+            cat "$RUNNER_TEMP/db.txt"
+            if [ "$total" -gt 0 ]; then
+              echo ""
+              echo "| Severity (CVSS) | Package | Version | Ecosystem | IDs | File |"
+              echo "| --- | --- | --- | --- | --- | --- |"
+              jq -r 'sort_by(if .malicious then -100 else -(.cvss // -1) end) | .[] |
+                "| \(if .malicious then "MALICIOUS" elif .cvss == null then "unknown" else (.cvss|tostring) end) | \(.package) | \(.version) | \(.ecosystem) | \(.ids | join(", ")) | \(.file) |"' \
+                osv-report.json | head -n "$REPORT_ROWS"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep report
+        if: always() && steps.scan.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: osv-report
+          path: osv-report.json
+          retention-days: 30
+
+      - name: Fail on high/critical or malicious dependencies (enforce mode only)
+        if: steps.scan.outputs.blocking != '0' && vars.SECURITY_ENFORCE == 'true'
+        run: |
+          echo "::error::OSV-Scanner found ${{ steps.scan.outputs.blocking }} high/critical or malicious dependency issue(s)"
+          exit 1
+
+  notify:
+    name: Notify
+    needs: [secrets, sast, dependencies]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Summary and Teams notification (when enabled)
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          TEAMS_ENABLED: ${{ vars.TEAMS_NOTIFY_ENABLED }}
+          MODE: ${{ vars.SECURITY_ENFORCE == 'true' && 'enforce' || 'report-only' }}
+          R_SECRETS: ${{ needs.secrets.result }}
+          R_SAST: ${{ needs.sast.result }}
+          R_DEPS: ${{ needs.dependencies.result }}
+          N_SECRETS: ${{ needs.secrets.outputs.findings || 'n/a' }}
+          N_SAST: ${{ needs.sast.outputs.blocking || 'n/a' }}
+          N_SAST_ALL: ${{ needs.sast.outputs.findings || 'n/a' }}
+          N_DEPS: ${{ needs.dependencies.outputs.blocking || 'n/a' }}
+          N_DEPS_ALL: ${{ needs.dependencies.outputs.findings || 'n/a' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "### Overview (mode: $MODE)"
+            echo ""
+            echo "| Scan | Job result | Findings |"
+            echo "| --- | --- | --- |"
+            echo "| Secrets | $R_SECRETS | $N_SECRETS |"
+            echo "| Source code | $R_SAST | $N_SAST high-severity of $N_SAST_ALL |"
+            echo "| Dependencies | $R_DEPS | $N_DEPS high/critical of $N_DEPS_ALL |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          attention=false
+          for r in "$R_SECRETS" "$R_SAST" "$R_DEPS"; do [ "$r" = "success" ] || attention=true; done
+          for n in "$N_SECRETS" "$N_SAST" "$N_DEPS"; do [ "$n" = "0" ] || attention=true; done
+
+          if [ "$attention" != "true" ]; then
+            echo "All scans clean - nothing to notify."
+            exit 0
+          fi
+          if [ "$TEAMS_ENABLED" != "true" ]; then
+            echo "Teams notification is prepared but not activated (repository variable TEAMS_NOTIFY_ENABLED is not 'true')."
+            exit 0
+          fi
+          if [ -z "$TEAMS_WEBHOOK_URL" ]; then
+            echo "::warning::TEAMS_NOTIFY_ENABLED is true but secret TEAMS_WEBHOOK_URL is not set - no Teams message sent."
+            exit 0
+          fi
+
+          title="Security scan needs attention: ${GITHUB_REPOSITORY#*/}"
+          payload=$(jq -n \
+            --arg title "$title" \
+            --arg repo "$GITHUB_REPOSITORY" --arg ref "$GITHUB_REF_NAME" --arg sha "${GITHUB_SHA:0:7}" \
+            --arg event "$GITHUB_EVENT_NAME" --arg url "$RUN_URL" --arg mode "$MODE" \
+            --arg s "$N_SECRETS ($R_SECRETS)" \
+            --arg c "$N_SAST high-severity of $N_SAST_ALL ($R_SAST)" \
+            --arg d "$N_DEPS high/critical of $N_DEPS_ALL ($R_DEPS)" '
+            {type: "message",
+             attachments: [{
+               contentType: "application/vnd.microsoft.card.adaptive",
+               content: {
+                 "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                 type: "AdaptiveCard", version: "1.4",
+                 body: [
+                   {type: "TextBlock", text: $title, weight: "Bolder", size: "Medium", wrap: true, color: "Attention"},
+                   {type: "FactSet", facts: [
+                     {title: "Repository", value: $repo},
+                     {title: "Branch", value: $ref},
+                     {title: "Commit", value: $sha},
+                     {title: "Trigger", value: $event},
+                     {title: "Mode", value: $mode},
+                     {title: "Secrets", value: $s},
+                     {title: "Source code", value: $c},
+                     {title: "Dependencies", value: $d}]}],
+                 actions: [{type: "Action.OpenUrl", title: "Open the scan results", url: $url}]}}]}')
+          # Counts and a link only - never code, file contents or secret values.
+          curl --proto =https -fsS --retry 3 -H "Content-Type: application/json" -d "$payload" "$TEAMS_WEBHOOK_URL" > /dev/null
+          echo "Teams notification sent."
