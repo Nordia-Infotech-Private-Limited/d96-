@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['security/coverage-baseline']
-    paths: ['.github/workflows/release-readiness.yml', '.github/workflows/release-gate.yml']
+    paths: ['.github/workflows/release-readiness.yml', '.github/workflows/release-gate.yml', '.github/workflows/security.yml', '.github/workflows/ci.yml']
 permissions:
   contents: read
   actions: read
