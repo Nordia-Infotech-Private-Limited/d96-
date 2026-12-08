@@ -1,0 +1,123 @@
+# Read-only deployment precondition; call only after CI and scan succeed in the same run.
+# Do not attach AWS permissions or production credentials to this job.
+name: Release security gate
+on:
+  workflow_call:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: gitleaks-report
+          path: release-reports/secrets
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: semgrep-report
+          path: release-reports/code
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: osv-report
+          path: release-reports/deps
+      - name: Evaluate sanitized reports and exercise policy with synthetic cases
+        run: |
+          python3 - <<'PY'
+          import json
+          import math
+          import os
+          from pathlib import Path
+          
+          def evaluate(secrets, sast, deps):
+              if not isinstance(secrets, list) or not isinstance(sast, dict) or not isinstance(deps, list):
+                  raise ValueError("Invalid scanner report format")
+              if not isinstance(sast.get("results"), list) or not isinstance(sast.get("errors"), list):
+                  raise ValueError("Missing source scan results/errors")
+              if not all(isinstance(row, dict) and row.get("rule") and row.get("file") for row in secrets):
+                  raise ValueError("Invalid secret finding")
+              critical = malicious = high = unknown = 0
+              for row in deps:
+                  if not isinstance(row, dict) or not row.get("package") or not row.get("ids"):
+                      raise ValueError("Invalid dependency finding")
+                  if not isinstance(row.get("malicious"), bool):
+                      raise ValueError("Missing malicious-package classification")
+                  score = row.get("cvss")
+                  if score is not None and (type(score) not in (int, float) or not math.isfinite(score) or not 0 <= score <= 10):
+                      raise ValueError("Invalid CVSS")
+                  if row["malicious"]:
+                      malicious += 1
+                  elif score is None:
+                      unknown += 1
+                  elif score >= 9:
+                      critical += 1
+                  elif score >= 7:
+                      high += 1
+              code = 0
+              for row in sast["results"]:
+                  if not isinstance(row, dict) or not row.get("severity") or not row.get("rule") or not row.get("file"):
+                      raise ValueError("Invalid code finding")
+                  if row["severity"].upper() in ("ERROR", "HIGH", "CRITICAL"):
+                      code += 1
+              for row in sast["errors"]:
+                  if not isinstance(row, dict) or not isinstance(row.get("level"), str):
+                      raise ValueError("Invalid scan error")
+              scan_errors = sum(row["level"].lower() not in ("warn", "warning", "info") for row in sast["errors"])
+              scan_warnings = len(sast["errors"]) - scan_errors
+              return {
+                  "possible exposed secrets": len(secrets),
+                  "malicious dependency findings": malicious,
+                  "critical dependency findings": critical,
+                  "unreviewed high-severity code findings": code,
+                  "unknown-severity dependency findings": unknown,
+                  "source scanner errors": scan_errors,
+                  "source scanner warnings needing coverage review": scan_warnings,
+                  "high (noncritical) dependency findings (report only)": high,
+              }
+          
+          def blocked(counts):
+              return any(value for key, value in counts.items() if not key.endswith("(report only)"))
+          
+          def self_test():
+              clean = {"results": [], "errors": []}
+              code = {"severity": "ERROR", "rule": "fixture", "file": "fixture.py"}
+              secret = {"rule": "fixture", "file": "fixture.txt"}
+              def dep(score, malicious=False):
+                  return {"package": "synthetic-fixture", "ids": ["TEST-1"], "cvss": score, "malicious": malicious}
+              assert not blocked(evaluate([], clean, []))
+              assert not blocked(evaluate([], clean, [dep(6.6), dep(7.5)]))
+              assert blocked(evaluate([secret], clean, []))
+              assert blocked(evaluate([], clean, [dep(9.0)]))
+              assert blocked(evaluate([], clean, [dep(None, True)]))
+              assert blocked(evaluate([], clean, [dep(None)]))
+              assert blocked(evaluate([], {"results": [code], "errors": []}, []))
+              assert blocked(evaluate([], {"results": [], "errors": [{"level": "error"}]}, []))
+              assert blocked(evaluate([], {"results": [], "errors": [{"level": "warn"}]}, []))
+              for bad in ({}, {"results": [], "errors": None}):
+                  try:
+                      evaluate([], bad, [])
+                  except ValueError:
+                      pass
+                  else:
+                      raise AssertionError("Malformed reports must fail closed")
+              print("Release policy self-tests passed")
+          
+          self_test()
+          def read_report(path):
+              return json.loads(Path(path).read_text(encoding="utf-8"))
+          counts = evaluate(
+              read_report("release-reports/secrets/gitleaks-report.json"),
+              read_report("release-reports/code/semgrep-report.json"),
+              read_report("release-reports/deps/osv-report.json"),
+          )
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("### Release security gate\n\n")
+              for key, count in counts.items():
+                  summary.write(f"- {key}: {count}\n")
+              summary.write("\n**" + ("BLOCKED — review required" if blocked(counts) else "PASS") + "**\n")
+          if blocked(counts):
+              raise SystemExit("Release security gate blocked. See scanner reports and review findings.")
+          print("Release security gate passed")
+          PY

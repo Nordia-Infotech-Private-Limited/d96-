@@ -1,0 +1,18 @@
+name: Release readiness
+# Public site: all reusable workflows are local; no production deployment.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['security/coverage-baseline']
+    paths: ['.github/workflows/release-readiness.yml', '.github/workflows/release-gate.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  scan:
+    uses: ./.github/workflows/security.yml
+  release-gate:
+    needs: [ci, scan]
+    uses: ./.github/workflows/release-gate.yml
