@@ -92,8 +92,10 @@ jobs:
 
       - name: Fail when secrets are found (enforce mode only)
         if: steps.scan.outputs.findings != '0' && vars.SECURITY_ENFORCE == 'true'
+        env:
+          SCAN_COUNT: ${{ steps.scan.outputs.findings }}
         run: |
-          echo "::error::gitleaks found ${{ steps.scan.outputs.findings }} possible secret(s)"
+          echo "::error::gitleaks found $SCAN_COUNT possible secret(s)"
           exit 1
 
   sast:
@@ -181,8 +183,10 @@ jobs:
 
       - name: Fail on high-severity code findings (enforce mode only)
         if: steps.scan.outputs.blocking != '0' && vars.SECURITY_ENFORCE == 'true'
+        env:
+          SCAN_COUNT: ${{ steps.scan.outputs.blocking }}
         run: |
-          echo "::error::Semgrep found ${{ steps.scan.outputs.blocking }} high-severity issue(s)"
+          echo "::error::Semgrep found $SCAN_COUNT high-severity issue(s)"
           exit 1
 
   dependencies:
@@ -242,9 +246,11 @@ jobs:
 
       - name: Scan (container has no network)
         id: scan
+        env:
+          SCAN_ECOSYSTEMS: ${{ steps.db.outputs.ecosystems }}
         run: |
           out="$RUNNER_TEMP/out"; mkdir -p "$out"; chmod 777 "$out"
-          if [ -z "${{ steps.db.outputs.ecosystems }}" ]; then
+          if [ -z "$SCAN_ECOSYSTEMS" ]; then
             echo '{"results":[]}' > "$out/osv.json"
           else
             set +e
@@ -275,7 +281,7 @@ jobs:
           {
             echo "### Dependencies (OSV-Scanner): $blocking high/critical or malicious, $total total"
             echo ""
-            echo "Ecosystems checked: ${{ steps.db.outputs.ecosystems || 'none (no supported lock files)' }}"
+            echo "Ecosystems checked: ${SCAN_ECOSYSTEMS:-none (no supported lock files)}"
             cat "$RUNNER_TEMP/db.txt"
             if [ "$total" -gt 0 ]; then
               echo ""
@@ -297,8 +303,10 @@ jobs:
 
       - name: Fail on high/critical or malicious dependencies (enforce mode only)
         if: steps.scan.outputs.blocking != '0' && vars.SECURITY_ENFORCE == 'true'
+        env:
+          SCAN_COUNT: ${{ steps.scan.outputs.blocking }}
         run: |
-          echo "::error::OSV-Scanner found ${{ steps.scan.outputs.blocking }} high/critical or malicious dependency issue(s)"
+          echo "::error::OSV-Scanner found $SCAN_COUNT high/critical or malicious dependency issue(s)"
           exit 1
 
   notify:
