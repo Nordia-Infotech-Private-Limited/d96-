@@ -49,3 +49,8 @@ test('invalid answers cannot show a submission form', () => {
   assert.match(elements.get('result').innerHTML, /No answers found/);
   assert.equal(elements.get('formCard').hidden, true);
 });
+test('kiosk pages: inline scripts compile', () => {
+  for (const page of ['kiosk/index.html', 'kiosk/admin.html']) {
+    for (const body of scripts(read(page))) new vm.Script(body, { filename: page });
+  }
+});

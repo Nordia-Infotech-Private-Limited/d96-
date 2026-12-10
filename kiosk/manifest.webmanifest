@@ -1,0 +1,9 @@
+{
+  "name": "Nordia · Stall D96",
+  "short_name": "Nordia D96",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#040a18",
+  "theme_color": "#040a18"
+}
