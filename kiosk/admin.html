@@ -23,6 +23,9 @@ button,a.btn,input{font:inherit}
 .pin{max-width:380px;margin:12vh auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:28px;display:grid;gap:14px}
 .pin input{font-size:28px;letter-spacing:.3em;text-align:center;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#030816;color:var(--ink)}
 .err{color:var(--red);font-weight:700;margin:0}
+.pend{max-width:1100px;margin:0 auto 24px;background:rgba(40,28,4,.6);border:1.5px solid rgba(251,191,36,.6);border-radius:20px;padding:20px 22px}
+.pend h2{font-size:30px;color:#fcd34d}
+.pend .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .stat{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 18px}
 .stat b{display:block;font:800 40px/1 "Barlow Semi Condensed",sans-serif}
@@ -41,6 +44,13 @@ a{color:var(--cyan)}
 </style>
 </head>
 <body>
+<section class="pend" id="pend" hidden>
+  <h2>Waiting on this device: <span id="pendN">0</span></h2>
+  <p class="note" id="pendWhy">These leads were saved on this tablet but have not reached the Google Sheet yet. Go back to the kiosk and tap the yellow note at the top of the screen to send them now. They stay safe here until they are sent; don't clear the browser data or delete the home-screen icon.</p>
+  <div class="row"><a class="btn pri" href="./">Back to kiosk (sends them)</a><button class="btn" id="pendCsv" type="button">Download these as CSV</button><button class="btn" id="pendCopy" type="button">Copy as text</button></div>
+  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>When</th><th>Name</th><th>Company</th><th>Mobile</th><th>Email</th><th>Next step</th></tr></thead><tbody id="pendRows"></tbody></table></div>
+</section>
+
 <div class="pin" id="pinBox">
   <h1>Team access</h1>
   <p class="note" style="margin:0">Enter the admin PIN shown in the server window.</p>
@@ -67,6 +77,23 @@ a{color:var(--cyan)}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let PIN="",leads=[],timer=0;
+
+/* leads saved on this device that have not been sent yet (same storage as the kiosk) */
+let pend=[];try{pend=JSON.parse(localStorage.getItem("d96-kiosk-outbox")||"[]")||[]}catch(e){}
+const when=t=>new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+if(pend.length){$("pend").hidden=false;$("pendN").textContent=pend.length;
+  $("pendRows").innerHTML=pend.map(l=>`<tr><td>${esc(when(l.createdAt))}</td><td><b>${esc(l.name)}</b><small>${esc(l.role)}</small></td><td>${esc(l.company)}<small>${esc(l.city)}</small></td><td>${esc(l.phone)}</td><td>${esc(l.email)}</td><td>${esc(l.nextStep)}</td></tr>`).join("")}
+const pendCols=[["createdAt","Date and time"],["name","Name"],["role","Designation"],["phone","Mobile"],["email","Email"],["company","Company"],["city","City"],["interests","Interested in"],["nextStep","Next step"],["score","Score"],["mainProblem","Main problem"],["notes","Notes"],["source","Source"]];
+const cell=v=>{let x=String(v??"");if(/^[=+\-@\t\r]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
+$("pendCsv").onclick=()=>{const csv="\ufeff"+[pendCols.map(c=>cell(c[1])).join(","),...pend.map(l=>pendCols.map(([k])=>cell(k==="createdAt"?when(l[k]):l[k])).join(","))].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="d96-pending-leads.csv";document.body.append(a);a.click();a.remove()};
+$("pendCopy").onclick=async()=>{const t=pend.map(l=>[when(l.createdAt),l.name,l.company,l.phone,l.email,l.nextStep].filter(Boolean).join(" | ")).join("\n");
+  try{await navigator.clipboard.writeText(t);$("pendCopy").textContent="Copied ✓"}catch(e){$("pendCopy").textContent="Copy not allowed here"}};
+
+/* hosted on the website (no laptop server)? then there is no PIN or lead list here */
+fetch("../api/stats",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0}).catch(()=>{
+  $("hosted").hidden=false;["pin","pinGo"].forEach(id=>$(id).hidden=true);
+  document.querySelector("#pinBox .note").hidden=true;document.querySelector("#pinBox h1").textContent="Team page"});
 try{PIN=sessionStorage.getItem("d96pin")||""}catch(e){}
 
 async function load(){

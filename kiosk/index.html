@@ -126,7 +126,8 @@ body:not([data-screen=home]) .grid{opacity:.5}
 .live{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--muted);font-size:17px}
 .live i{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:blink 1.4s infinite}
 .live b{color:var(--ink);font-family:var(--disp);font-size:24px}
-.outbox{position:fixed;left:16px;bottom:12px;z-index:5;font-size:13px;color:var(--dim)}
+.outbox{position:fixed;left:50%;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top,0px));z-index:60;max-width:min(520px,52vw);text-align:left;font:600 14px/1.3 Barlow,sans-serif;color:#fcd34d;background:rgba(40,28,4,.85);border:1.5px solid rgba(251,191,36,.6);border-radius:12px;padding:8px 12px}
+.outbox.ok{color:#6ee7b7;background:rgba(4,40,28,.85);border-color:rgba(52,211,153,.6)}
 
 /* ---------- QUIZ ---------- */
 #s-quiz{flex-direction:column;gap:clamp(14px,2.2vh,26px);padding-top:8px}
@@ -382,9 +383,9 @@ body:not([data-screen=home]) .grid{opacity:.5}
 </div>
 
 <div class="overlay" id="idle" hidden>
-  <div class="ovbox"><h2>Still there?</h2><p>This screen restarts soon to keep your answers private.</p><div class="cd" id="idleCd">15</div><button class="btn pri" type="button" id="stay">Yes, continue</button></div>
+  <div class="ovbox"><h2>Still there?</h2><p>Tap anywhere to keep going. Otherwise this screen clears for the next visitor in</p><div class="cd" id="idleCd">30</div><button class="btn pri" type="button" id="stay">Yes, continue</button></div>
 </div>
-<div class="outbox" id="outbox" hidden></div>
+<button class="outbox" id="outbox" type="button" hidden></button>
 
 <script src="../questions.js"></script>
 <script src="../config.js"></script>
@@ -547,31 +548,47 @@ let noServer=false;
 function sheetBody(r){return{createdAt:r.createdAt,source:r.source,name:r.name,role:r.role,phone:r.phone,email:r.email,company:r.company,
   interests:r.interests,nextStep:r.nextStep,score:r.score,mainProblem:r.mainProblem,problems:r.problems,
   notes:[r.city?"City: "+r.city:"",r.notes].filter(Boolean).join(" | "),answers:r.answers}}
+// Every request has a time limit, so one stuck request on bad Wi-Fi can never block later retries.
+function limit(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal}
+let lastErr="";
 async function sendOne(rec){
-  if(!noServer){try{const res=await fetch("../api/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)});
+  if(!noServer){try{const res=await fetch("../api/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec),signal:limit(10000)});
       if(res.ok||res.status===422)return true;
       if(res.status===404||res.status===405)noServer=true;}catch(e){}}
-  if(SHEET.startsWith("https://")){try{const res=await fetch(SHEET,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(sheetBody(rec))});
-      const j=await res.json().catch(()=>({}));if(j.ok===true)return true;}catch(e){}}
+  if(!SHEET.startsWith("https://")){lastErr="no Google Sheet link in config.js";return false}
+  try{const res=await fetch(SHEET,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(sheetBody(rec)),signal:limit(30000)});
+    const txt=await res.text();let j={};try{j=JSON.parse(txt)}catch(e){}
+    if(j.ok===true){lastErr="";return true}
+    lastErr=j.error?"Google Sheet said: "+j.error:"Google Sheet replied "+res.status+" "+txt.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,70);
+  }catch(e){lastErr=e.name==="AbortError"?"Wi-Fi too slow, will retry":navigator.onLine?"can't reach Google right now":"no internet"}
   return false}
 const readOB=()=>{try{return JSON.parse(localStorage.getItem(OB)||"[]")}catch(e){return[]}};
 const writeOB=x=>{try{localStorage.setItem(OB,JSON.stringify(x))}catch(e){}};
 let mem=[];// fallback if storage is blocked
 function queue(rec){const ob=readOB();ob.push(rec);writeOB(ob);if(!readOB().some(r=>r.uid===rec.uid))mem.push(rec);flush()}
 let flushing=false;
-async function flush(){if(flushing)return;flushing=true;
-  try{for(const rec of [...readOB(),...mem]){
-      if(await sendOne(rec)){writeOB(readOB().filter(r=>r.uid!==rec.uid));mem=mem.filter(r=>r.uid!==rec.uid)}else break}}
-  finally{flushing=false;const n=readOB().length+mem.length;$("outbox").hidden=!n;$("outbox").textContent=n?`${n} saved on this iPad · will sync`:""}}
-setInterval(flush,15000);addEventListener("online",flush);flush();
+const pending=()=>readOB().length+mem.length;
+function badge(msg,ok){const el=$("outbox"),n=pending();el.classList.toggle("ok",!!ok);
+  if(msg){el.hidden=false;el.textContent=msg;return}
+  el.hidden=!n;el.textContent=n?`${n} saved on this device, not sent yet${lastErr?" ("+lastErr+")":""} · tap to send now`:""}
+async function flush(manual){if(flushing)return;flushing=true;if(manual)badge("Sending…");
+  try{for(const rec of [...readOB(),...mem]){   // try every lead; one failure doesn't hold up the rest
+      if(await sendOne(rec)){writeOB(readOB().filter(r=>r.uid!==rec.uid));mem=mem.filter(r=>r.uid!==rec.uid)}}}
+  finally{flushing=false;
+    if(manual&&!pending()){badge("All sent ✓",true);setTimeout(()=>badge(),3000)}else badge()}}
+$("outbox").onclick=()=>flush(true);
+setInterval(flush,15000);addEventListener("online",()=>flush());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)flush()});flush();
 
 /* ---------- auto-reset between visitors ---------- */
 let idleT=0,cdT=0,thanksT=0;
-const IDLE_MS=60000,IDLE_CD=15;
-function bump(){clearTimeout(idleT);if(!$("idle").hidden)return;if(S.screen&&S.screen!=="home"&&S.screen!=="thanks")idleT=setTimeout(askIdle,IDLE_MS)}
+// Idle time before "Still there?": 5 min on the form (staff often talk while filling it), 2 min elsewhere.
+const IDLE_MS={quiz:120000,result:120000,form:300000},IDLE_CD=30;
+function bump(){clearTimeout(idleT);if(!$("idle").hidden)return;const ms=IDLE_MS[S.screen];if(ms)idleT=setTimeout(askIdle,ms)}
 function askIdle(){let n=IDLE_CD;$("idleCd").textContent=n;$("idle").hidden=false;clearInterval(cdT);
   cdT=setInterval(()=>{n--;$("idleCd").textContent=n;if(n<=0){clearInterval(cdT);resetAll()}},1000)}
-$("stay").onclick=()=>{clearInterval(cdT);$("idle").hidden=true;bump()};
+function stay(){clearInterval(cdT);$("idle").hidden=true;bump()}
+$("idle").addEventListener("pointerdown",e=>{e.preventDefault();stay()});  // tap anywhere keeps everything
 ["pointerdown","keydown","input","touchstart"].forEach(ev=>addEventListener(ev,()=>{if($("idle").hidden)bump()},{passive:true,capture:true}));
 function startThanksCountdown(){let n=20;$("tCd").textContent=n;clearInterval(thanksT);thanksT=setInterval(()=>{n--;$("tCd").textContent=n;if(n<=0)resetAll()},1000)}
 function resetAll(){clearInterval(thanksT);clearInterval(cdT);clearTimeout(idleT);$("idle").hidden=true;
