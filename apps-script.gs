@@ -10,7 +10,7 @@
  *
  * Excel copy any time: File > Download > Microsoft Excel (.xlsx)
  */
-const NOTIFY_EMAIL = 'naveen@nordia.in';            // <- change this; e.g. 'sales@nordia.in, owner@nordia.in'
+const NOTIFY_EMAIL = 'naveen@nordia.in, sanjay@nordia.in';// <- change this; e.g. 'sales@nordia.in, owner@nordia.in'
 const SHEET_NAME = 'Leads';
 
 const COLUMNS = [
