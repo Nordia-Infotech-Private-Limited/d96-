@@ -47,8 +47,10 @@ a{color:var(--cyan)}
 <section class="pend" id="pend" hidden>
   <h2>Waiting on this device: <span id="pendN">0</span></h2>
   <p class="note" id="pendWhy">These leads were saved on this tablet but have not reached the Google Sheet yet. Go back to the kiosk and tap the yellow note at the top of the screen to send them now. They stay safe here until they are sent; don't clear the browser data or delete the home-screen icon.</p>
-  <div class="row"><a class="btn pri" href="./">Back to kiosk (sends them)</a><button class="btn" id="pendCsv" type="button">Download these as CSV</button><button class="btn" id="pendCopy" type="button">Copy as text</button></div>
-  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>When</th><th>Name</th><th>Company</th><th>Mobile</th><th>Email</th><th>Next step</th></tr></thead><tbody id="pendRows"></tbody></table></div>
+  <div class="row"><a class="btn pri" href="./">Back to kiosk (sends them)</a></div>
+  <div class="row" id="pendLock"><input id="pendPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Staff PIN" style="max-width:200px;font-size:20px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:#030816;color:var(--ink)"><button class="btn" id="pendShow" type="button">Show details</button><span class="err" id="pendErr" hidden>Wrong PIN</span></div>
+  <div class="row" id="pendTools" hidden><button class="btn" id="pendCsv" type="button">Download these as CSV</button><button class="btn" id="pendCopy" type="button">Copy as text</button></div>
+  <div class="scroll" id="pendTable" hidden style="margin-top:12px"><table><thead><tr><th>When</th><th>Name</th><th>Company</th><th>Mobile</th><th>Email</th><th>Next step</th></tr></thead><tbody id="pendRows"></tbody></table></div>
 </section>
 
 <div class="pin" id="pinBox">
@@ -81,13 +83,20 @@ let PIN="",leads=[],timer=0;
 /* leads saved on this device that have not been sent yet (same storage as the kiosk) */
 let pend=[];try{pend=JSON.parse(localStorage.getItem("d96-kiosk-outbox")||"[]")||[]}catch(e){}
 const when=t=>new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-if(pend.length){$("pend").hidden=false;$("pendN").textContent=pend.length;
+// Names and numbers only after the staff PIN, so a visitor who finds this page sees just the count.
+const STAFF_PIN_HASH="823ab37d";
+const fnv=t=>{let h=0x811c9dc5;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16)};
+let unlocked=false;
+if(pend.length){$("pend").hidden=false;$("pendN").textContent=pend.length}
+function unlock(){if(fnv("nordia-d96:"+$("pendPin").value.trim())!==STAFF_PIN_HASH){$("pendErr").hidden=false;return}
+  unlocked=true;$("pendLock").hidden=true;$("pendTools").hidden=false;$("pendTable").hidden=false;
   $("pendRows").innerHTML=pend.map(l=>`<tr><td>${esc(when(l.createdAt))}</td><td><b>${esc(l.name)}</b><small>${esc(l.role)}</small></td><td>${esc(l.company)}<small>${esc(l.city)}</small></td><td>${esc(l.phone)}</td><td>${esc(l.email)}</td><td>${esc(l.nextStep)}</td></tr>`).join("")}
+$("pendShow").onclick=unlock;$("pendPin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
 const pendCols=[["createdAt","Date and time"],["name","Name"],["role","Designation"],["phone","Mobile"],["email","Email"],["company","Company"],["city","City"],["interests","Interested in"],["nextStep","Next step"],["score","Score"],["mainProblem","Main problem"],["notes","Notes"],["source","Source"]];
 const cell=v=>{let x=String(v??"");if(/^[=+\-@\t\r]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
-$("pendCsv").onclick=()=>{const csv="\ufeff"+[pendCols.map(c=>cell(c[1])).join(","),...pend.map(l=>pendCols.map(([k])=>cell(k==="createdAt"?when(l[k]):l[k])).join(","))].join("\r\n");
+$("pendCsv").onclick=()=>{if(!unlocked)return;const csv="\ufeff"+[pendCols.map(c=>cell(c[1])).join(","),...pend.map(l=>pendCols.map(([k])=>cell(k==="createdAt"?when(l[k]):l[k])).join(","))].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="d96-pending-leads.csv";document.body.append(a);a.click();a.remove()};
-$("pendCopy").onclick=async()=>{const t=pend.map(l=>[when(l.createdAt),l.name,l.company,l.phone,l.email,l.nextStep].filter(Boolean).join(" | ")).join("\n");
+$("pendCopy").onclick=async()=>{if(!unlocked)return;const t=pend.map(l=>[when(l.createdAt),l.name,l.company,l.phone,l.email,l.nextStep].filter(Boolean).join(" | ")).join("\n");
   try{await navigator.clipboard.writeText(t);$("pendCopy").textContent="Copied ✓"}catch(e){$("pendCopy").textContent="Copy not allowed here"}};
 
 /* hosted on the website (no laptop server)? then there is no PIN or lead list here */
