@@ -154,9 +154,14 @@ const csvCell = (v, k) => {
 };
 
 /* ---------- server ---------- */
+// Last-resort guards: one bad request must never take the kiosk server down.
+process.on('unhandledRejection', e => console.error('[unhandled]', e));
+process.on('uncaughtException', e => console.error('[uncaught]', e));
+
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://x');
-  const p = decodeURIComponent(url.pathname);
+  let p;
+  try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
+  catch { return send(res, 400, 'Bad request', 'text/plain'); }
   try {
     if (p === '/api/leads' && req.method === 'POST') {
       let b;
