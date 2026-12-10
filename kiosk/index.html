@@ -52,6 +52,8 @@ em{font-style:normal;color:var(--cyan);text-shadow:0 0 28px var(--glow)}
 @keyframes gridmove{to{background-position:0 64px,0 0}}
 .waves{position:absolute;left:0;bottom:0;width:200%;height:34%;animation:wave 18s linear infinite;opacity:.9}
 .waves.b{animation-duration:26s;opacity:.55;bottom:2%}
+body:not([data-screen=home]) .waves{opacity:.22;height:22%}
+body:not([data-screen=home]) .grid{opacity:.5}
 @keyframes wave{to{transform:translateX(-50%)}}
 .spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 10px 2px var(--glow);animation:float 9s ease-in-out infinite;opacity:.0}
 @keyframes float{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-240px);opacity:0}}
@@ -83,8 +85,8 @@ em{font-style:normal;color:var(--cyan);text-shadow:0 0 28px var(--glow)}
 .kick i{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25}}
 .rot{display:grid;margin-top:10px}
-.rot h1{grid-area:1/1;font-size:clamp(38px,min(5.8vw,8.2vh),88px);font-weight:800;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s;max-width:21ch}
-.rot h1.on{opacity:1;transform:none}
+.rot h1{grid-area:1/1;font-size:clamp(38px,min(5.8vw,8.2vh),88px);font-weight:800;opacity:0;transform:translateY(-14px);transition:opacity .35s,transform .35s;max-width:21ch}
+.rot h1.on{opacity:1;transform:none;transition:opacity .45s .4s,transform .45s .4s}
 .sub{font-size:clamp(19px,min(2vw,3vh),25px);color:var(--muted);margin:12px 0 0}
 .sub b{color:var(--ink)}
 .cards{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,26px);min-height:0}
@@ -97,7 +99,7 @@ em{font-style:normal;color:var(--cyan);text-shadow:0 0 28px var(--glow)}
 .card .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,8,22,.15) 0%,rgba(3,8,22,.72) 42%,rgba(3,10,26,.97) 78%)}
 .card.pivo .art{background:radial-gradient(500px 300px at 80% 10%,rgba(59,130,246,.35),transparent 70%),linear-gradient(160deg,#0b1c3d,#06122a)}
 .card.pivo .art::after{background:linear-gradient(180deg,transparent 30%,rgba(3,10,26,.9) 80%)}
-.net{position:absolute;right:2%;top:4%;height:62%;width:auto;max-width:56%;opacity:.75}
+.net{position:absolute;right:3%;top:5%;height:46%;width:auto;max-width:40%;opacity:.5}
 .net .ln{stroke:rgba(96,165,250,.5);stroke-width:1.5;stroke-dasharray:6 8;animation:dash 3s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-56}}
 .net .nd{fill:#0b1c3d;stroke:#60a5fa;stroke-width:2}
@@ -133,7 +135,7 @@ em{font-style:normal;color:var(--cyan);text-shadow:0 0 28px var(--glow)}
 .segs i{flex:1;height:8px;border-radius:4px;background:rgba(80,190,255,.16);transition:background .3s,box-shadow .3s}
 .segs i.d{background:var(--sky)}
 .segs i.c{background:var(--cyan);box-shadow:0 0 12px var(--glow)}
-.qbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+.qbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,60px);align-items:center}
 .topic{color:var(--cyan);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:16px;margin-bottom:14px}
 .qtext{font:700 clamp(30px,min(3.6vw,6.4vh),54px)/1.12 var(--disp);margin:0}
 .qtext strong{color:var(--cyan);font-weight:800}
@@ -142,7 +144,6 @@ em{font-style:normal;color:var(--cyan);text-shadow:0 0 28px var(--glow)}
   text-align:left;font-size:clamp(21px,2.1vw,26px);font-weight:600;transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
 .opt:active{transform:scale(.985)}
 .opt .l{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2px solid var(--line2);font:800 24px var(--disp);color:var(--sky)}
-.opt .h{margin-left:auto;font-size:16px;color:var(--dim);font-weight:600}
 .opt.sel{border-color:var(--cyan);background:linear-gradient(90deg,rgba(34,211,238,.22),rgba(34,211,238,.06));box-shadow:0 0 0 1px var(--cyan),0 10px 40px -10px var(--glow)}
 .opt.sel .l{background:var(--cyan);border-color:var(--cyan);color:#021220}
 .qfoot{display:flex;align-items:center;gap:16px}
@@ -237,9 +238,8 @@ em{font-style:normal;color:var(--cyan);text-shadow:0 0 28px var(--glow)}
 @media (max-width:760px){
   .fmain{grid-template-columns:1fr}
   .stall span{display:none}
-  .opt .h{display:none}
 }
-@media (max-height:640px) and (orientation:landscape){.card p{display:none}}
+@media (max-height:720px) and (orientation:landscape){.card p{display:none}.rot h1{font-size:clamp(36px,7.4vh,64px)}.cards{min-height:230px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -288,8 +288,8 @@ em{font-style:normal;color:var(--cyan);text-shadow:0 0 28px var(--glow)}
           <svg class="net" viewBox="0 0 420 300" aria-hidden="true">
             <g class="ln"><path d="M210 140 L70 60"/><path d="M210 140 L350 60"/><path d="M210 140 L60 200"/><path d="M210 140 L360 200"/><path d="M210 140 L140 270"/><path d="M210 140 L290 270"/></g>
             <circle class="hub" cx="210" cy="140" r="38"/><text x="210" y="136">PIVO</text><text x="210" y="153" style="font-size:11px;fill:#7dd3fc">AI</text>
-            <g><circle class="nd" cx="70" cy="60" r="24"/><text x="70" y="98">Vendors</text><circle class="nd" cx="350" cy="60" r="24"/><text x="350" y="98">Bidding</text>
-            <circle class="nd" cx="60" cy="200" r="22"/><text x="60" y="236">Contracts</text><circle class="nd" cx="360" cy="200" r="22"/><text x="360" y="236">PO follow-up</text>
+            <g><circle class="nd" cx="70" cy="60" r="24"/><circle class="nd" cx="350" cy="60" r="24"/>
+            <circle class="nd" cx="60" cy="200" r="22"/><circle class="nd" cx="360" cy="200" r="22"/>
             <circle class="nd" cx="140" cy="270" r="18"/><circle class="nd" cx="290" cy="270" r="18"/></g>
           </svg>
         </div>
@@ -425,7 +425,7 @@ const screens=["home","quiz","result","form","thanks"];
 function show(name){
   screens.forEach(s=>$("s-"+s).classList.toggle("on",s===name));
   $("exit").hidden=name==="home";
-  S.screen=name;bump();
+  S.screen=name;document.body.dataset.screen=name;bump();
   if(name==="home")loadStats();
   if(name==="form")$("s-form").scrollTop=0;
 }
@@ -449,7 +449,7 @@ function startCheck(m){S.mode=m;S.idx=0;S.answers[m]={};const C=CHECKS[m];
 function renderQ(){const C=CHECKS[S.mode],q=C.qs[S.idx],a=S.answers[S.mode];
   $("qNum").textContent=S.idx+1;$("qTopic").textContent=q.topic;$("qText").innerHTML=q.text;
   [...$("segs").children].forEach((s,i)=>{s.className=i<S.idx?"d":i===S.idx?"c":""});
-  $("opts").innerHTML=C.opts.map((o,i)=>`<button type="button" class="opt${a[q.id]===o[0]?" sel":""}" data-v="${o[0]}"><span class="l">${o[0]}</span><span>${esc(o[1])}</span><span class="h">${esc(C.hints[i]||"")}</span></button>`).join("");
+  $("opts").innerHTML=C.opts.map((o,i)=>`<button type="button" class="opt${a[q.id]===o[0]?" sel":""}" data-v="${o[0]}"><span class="l">${o[0]}</span><span>${esc(o[1])}</span></button>`).join("");
   $("qBack").style.visibility="visible";
   const t=$("qText");t.style.animation="none";t.offsetHeight;t.style.animation="enter .4s cubic-bezier(.2,.8,.2,1)"}
 let advancing=false;
