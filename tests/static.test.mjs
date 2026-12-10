@@ -54,3 +54,9 @@ test('kiosk pages: inline scripts compile', () => {
     for (const body of scripts(read(page))) new vm.Script(body, { filename: page });
   }
 });
+test('kiosk service worker and manifest parse', () => {
+  new vm.Script(read('kiosk/sw.js'), { filename: 'kiosk/sw.js' });
+  const m = JSON.parse(read('kiosk/manifest.webmanifest'));
+  assert.ok(m.icons.some(i => i.sizes === '192x192') && m.icons.some(i => i.sizes === '512x512'));
+  for (const f of m.icons.map(i => 'kiosk/' + i.src)) assert.ok(fs.existsSync(new URL('../' + f, import.meta.url)), f);
+});

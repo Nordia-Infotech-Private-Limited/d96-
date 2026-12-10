@@ -197,11 +197,7 @@ body:not([data-screen=home]) .grid{opacity:.5}
 .chip{min-height:56px;padding:10px 18px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(2,8,20,.45);font-weight:600;font-size:18px;display:flex;align-items:center;gap:10px}
 .chip[aria-pressed=true]{border-color:var(--cyan);background:rgba(34,211,238,.16);color:#fff;box-shadow:0 0 0 1px var(--cyan)}
 .chip[aria-pressed=true]::before{content:"✓";color:var(--cyan);font-weight:800}
-.consent{grid-column:1/-1;display:flex;align-items:center;gap:16px;text-align:left;background:none;border:1.5px solid var(--line2);border-radius:14px;padding:14px 18px;font-size:18px;color:#cfe3f6}
-.consent .box{flex:none;width:34px;height:34px;border-radius:9px;border:2px solid var(--line2);display:grid;place-items:center;font-weight:800;color:#021220}
-.consent[aria-pressed=true]{border-color:var(--cyan)}
-.consent[aria-pressed=true] .box{background:var(--cyan);border-color:var(--cyan)}
-.consent.bad{border-color:var(--red)}
+.fnote{grid-column:1/-1;margin:-6px 0 0;text-align:center;color:var(--dim);font-size:15px}
 .ferr{grid-column:1/-1;margin:0;color:var(--red);font-weight:700;font-size:18px}
 .fsubmit{grid-column:1/-1;width:100%;min-height:76px;font-size:24px}
 
@@ -359,18 +355,18 @@ body:not([data-screen=home]) .grid{opacity:.5}
         <div class="f" id="f-name"><label for="i-name">Full name <i>*</i></label><input id="i-name" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Your name"></div>
         <div class="f" id="f-phone"><label for="i-phone">Mobile number <i>*</i></label><input id="i-phone" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="next" placeholder="98xxx xxxxx"></div>
         <div class="f" id="f-company"><label for="i-company">Company <i>*</i></label><input id="i-company" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Company name"></div>
-        <div class="f" id="f-email"><label for="i-email">Email</label><input id="i-email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" enterkeyhint="next" placeholder="name@company.com"></div>
+        <div class="f" id="f-email"><label for="i-email">Email <i id="emailStar">*</i></label><input id="i-email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" enterkeyhint="next" placeholder="name@company.com"></div>
         <div class="f full"><label for="i-city">City</label><input id="i-city" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="e.g. Coimbatore"></div>
         <div class="f full"><span class="lbl">Your role</span><div class="chips" data-group="role" data-single="1">
           <button type="button" class="chip" aria-pressed="false">Owner / MD</button><button type="button" class="chip" aria-pressed="false">Director</button><button type="button" class="chip" aria-pressed="false">Plant head / GM</button><button type="button" class="chip" aria-pressed="false">Production</button><button type="button" class="chip" aria-pressed="false">Purchase</button><button type="button" class="chip" aria-pressed="false">Finance</button><button type="button" class="chip" aria-pressed="false">IT / SAP</button><button type="button" class="chip" aria-pressed="false">Other</button></div></div>
         <div class="f full"><span class="lbl">Interested in</span><div class="chips" data-group="interests">
           <button type="button" class="chip" aria-pressed="false" data-v="Foundry Analytics">KLAR-DI Foundry Analytics</button><button type="button" class="chip" aria-pressed="false" data-v="Procurement">PIVO Procurement</button><button type="button" class="chip" aria-pressed="false" data-v="SAP Services">SAP Services</button></div></div>
         <div class="f full" id="f-next"><span class="lbl">Next step <i>*</i></span><div class="chips" data-group="next" data-single="1">
-          <button type="button" class="chip" aria-pressed="false" data-v="Demo at D96">Live demo now at D96</button><button type="button" class="chip" aria-pressed="false" data-v="Plant visit">Visit my plant</button><button type="button" class="chip" aria-pressed="false" data-v="Call me">Call me</button><button type="button" class="chip" aria-pressed="false" data-v="Send information">Just send information</button></div></div>
+          <button type="button" class="chip" aria-pressed="true" data-v="Contact by email" data-default="1">Contact me by email</button><button type="button" class="chip" aria-pressed="false" data-v="Demo at D96">Live demo now at D96</button><button type="button" class="chip" aria-pressed="false" data-v="Plant visit">Visit my plant</button><button type="button" class="chip" aria-pressed="false" data-v="Call me">Call me</button></div></div>
         <div class="f full"><label for="i-notes">Anything specific? <span style="color:var(--dim);font-weight:500">(optional)</span></label><textarea id="i-notes" rows="2" placeholder="e.g. We run 3 induction furnaces and want to cut power cost"></textarea></div>
-        <button type="button" class="consent" id="consent" aria-pressed="false"><span class="box">✓</span><span>I agree that Nordia may contact me about this. <i style="color:var(--cyan);font-style:normal">*</i></span></button>
         <p class="ferr" id="ferr" hidden></p>
         <button class="btn pri fsubmit" type="submit" id="send">Send my details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="fnote">By sending, you agree Nordia may contact you about this.</p>
       </form>
     </div>
   </section>
@@ -496,8 +492,9 @@ function setChip(group,val,on){const b=document.querySelector(`.chips[data-group
 document.querySelectorAll(".chips").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;
   const on=b.getAttribute("aria-pressed")!=="true";
   if(g.dataset.single)g.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));
-  b.setAttribute("aria-pressed",on);g.closest(".f")?.classList.remove("bad")}));
-$("consent").onclick=()=>{const c=$("consent");c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")!=="true");c.classList.remove("bad")};
+  b.setAttribute("aria-pressed",on);g.closest(".f")?.classList.remove("bad");if(g.dataset.group==="next")emailStar()}));
+function emailStar(){$("emailStar").hidden=picked("next")!=="Contact by email"}
+function defaultNext(){document.querySelectorAll('.chips[data-group=next] .chip').forEach(b=>b.setAttribute("aria-pressed",b.dataset.default?"true":"false"));emailStar()}
 ["name","phone","company","email"].forEach(k=>$("i-"+k).addEventListener("input",()=>$("f-"+k).classList.remove("bad")));
 // "Next" on the iPad keyboard moves to the next box instead of submitting
 const order=["i-name","i-phone","i-company","i-email","i-city"];
@@ -514,12 +511,12 @@ $("form").addEventListener("submit",e=>{e.preventDefault();
   if(!/^\+?[\d\s-]{8,}$/.test(rec.phone)||rec.phone.replace(/\D/g,"").length<10)bad.push(["f-phone","a valid mobile number"]);
   if(!rec.company)bad.push(["f-company","your company"]);
   if(rec.email&&!/^\S+@\S+\.\S+$/.test(rec.email))bad.push(["f-email","a valid email"]);
+  else if(!rec.email&&rec.nextStep==="Contact by email")bad.push(["f-email","your email (or pick another next step)"]);
   if(!rec.nextStep)bad.push(["f-next","a next step"]);
-  const agreed=$("consent").getAttribute("aria-pressed")==="true";
   document.querySelectorAll(".f.bad").forEach(x=>x.classList.remove("bad"));
-  bad.forEach(([id])=>$(id).classList.add("bad"));$("consent").classList.toggle("bad",!agreed);
-  if(bad.length||!agreed){$("ferr").textContent="Please add "+[...bad.map(b=>b[1]),...(agreed?[]:["your agreement to be contacted"])].join(", ")+".";$("ferr").hidden=false;
-    (bad[0]?$(bad[0][0]):$("consent")).scrollIntoView({behavior:"smooth",block:"center"});return}
+  bad.forEach(([id])=>$(id).classList.add("bad"));
+  if(bad.length){$("ferr").textContent="Please add "+bad.map(b=>b[1]).join(", ")+".";$("ferr").hidden=false;
+    $(bad[0][0]).scrollIntoView({behavior:"smooth",block:"center"});return}
   $("ferr").hidden=true;
   // attach check results
   const done=Object.keys(S.results),answers={};
@@ -535,7 +532,7 @@ $("form").addEventListener("submit",e=>{e.preventDefault();
   // thank-you screen
   const firstName=rec.name.split(/\s+/)[0];
   $("tTitle").textContent=`Thank you, ${firstName}!`;
-  const step={"Demo at D96":"Please step in. Our team will show you a live demo right now.","Plant visit":"Our team will call you to fix a date for your free plant visit.","Call me":"Our team will call you soon.","Send information":"We will send you the details soon."}[rec.nextStep]||"Our team will be in touch soon.";
+  const step={"Demo at D96":"Please step in. Our team will show you a live demo right now.","Plant visit":"Our team will call you to fix a date for your free plant visit.","Call me":"Our team will call you soon.","Contact by email":"We will email you the details soon."}[rec.nextStep]||"Our team will be in touch soon.";
   $("tText").textContent=step+(done.length?" Your full report is on its way.":"");
   $("tHand").textContent=rec.nextStep==="Demo at D96"?"Our team is right here. Say hello and show this screen.":"Come in and say hello to our team at Stall D96.";
   show("thanks");startThanksCountdown()});
@@ -578,7 +575,7 @@ $("stay").onclick=()=>{clearInterval(cdT);$("idle").hidden=true;bump()};
 ["pointerdown","keydown","input","touchstart"].forEach(ev=>addEventListener(ev,()=>{if($("idle").hidden)bump()},{passive:true,capture:true}));
 function startThanksCountdown(){let n=20;$("tCd").textContent=n;clearInterval(thanksT);thanksT=setInterval(()=>{n--;$("tCd").textContent=n;if(n<=0)resetAll()},1000)}
 function resetAll(){clearInterval(thanksT);clearInterval(cdT);clearTimeout(idleT);$("idle").hidden=true;
-  $("form").reset();document.querySelectorAll(".chip,.consent").forEach(b=>b.setAttribute("aria-pressed","false"));
+  $("form").reset();document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed","false"));defaultNext();
   document.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));$("ferr").hidden=true;
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   fresh();show("home")}
@@ -592,7 +589,11 @@ $("logo").addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("gesturestart",e=>e.preventDefault());
 
 if(!CHECKS.foundry.qs.length)document.querySelector('[data-start="foundry"]').hidden=true;
+defaultNext();
 show("home");
+
+/* offline copy + installable full-screen app (needs https or localhost) */
+if("serviceWorker" in navigator&&(location.protocol==="https:"||["localhost","127.0.0.1"].includes(location.hostname)))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>
