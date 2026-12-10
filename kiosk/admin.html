@@ -59,8 +59,12 @@ a{color:var(--cyan)}
   <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••">
   <p class="err" id="pinErr" hidden></p>
   <button class="btn pri" id="pinGo" type="button">Open leads</button>
-  <p class="note" id="hosted" hidden style="margin:0;color:#cfe3f6">This kiosk is running from the website, so every lead goes straight to the <b>Google Sheet</b> (and the email alert) that the D96 site already uses. Open that sheet to see them. The list on this page only works when the laptop server (<code>kiosk-server</code>) is running.</p>
+  <div id="hosted" hidden>
+    <p id="allSent" hidden style="margin:0 0 12px;padding:14px 16px;border-radius:14px;background:rgba(4,40,28,.7);border:1.5px solid rgba(52,211,153,.6);color:#6ee7b7;font-weight:700;font-size:18px">✓ Nothing waiting on this device. Every lead from this kiosk has been sent to the Google Sheet.</p>
+    <p class="note" style="margin:0;color:#cfe3f6">To see all leads, open the <b>Google Sheet</b>. Each new lead also sends the email alert.</p>
+  </div>
   <a class="btn" href="./">Back to kiosk</a>
+  <p class="note" style="margin:0;font-size:12px;opacity:.7">Kiosk version 10 Dec 2026 · r8</p>
 </div>
 
 <main id="main" hidden>
@@ -108,7 +112,7 @@ $("pendCopy").onclick=async()=>{if(!unlocked)return;const t=pend.map(l=>[when(l.
 
 /* hosted on the website (no laptop server)? then there is no PIN or lead list here */
 fetch("../api/stats",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0}).catch(()=>{
-  $("hosted").hidden=false;["pin","pinGo"].forEach(id=>$(id).hidden=true);
+  $("hosted").hidden=false;$("allSent").hidden=pend.length>0;["pin","pinGo"].forEach(id=>$(id).hidden=true);
   document.querySelector("#pinBox .note").hidden=true;document.querySelector("#pinBox h1").textContent="Team page"});
 try{PIN=sessionStorage.getItem("d96pin")||""}catch(e){}
 
