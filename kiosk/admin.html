@@ -88,7 +88,14 @@ const STAFF_PIN_HASH="823ab37d";
 const fnv=t=>{let h=0x811c9dc5;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16)};
 let unlocked=false;
 if(pend.length){$("pend").hidden=false;$("pendN").textContent=pend.length}
-function unlock(){if(fnv("nordia-d96:"+$("pendPin").value.trim())!==STAFF_PIN_HASH){$("pendErr").hidden=false;return}
+// 5 wrong tries locks it for 5 minutes (kept across reloads). This only stops casual guessing at the kiosk;
+// the leads themselves sit unencrypted on the device because the kiosk must send them without staff.
+const LOCK="d96-pin-lock",lockSt=()=>{try{return JSON.parse(localStorage.getItem(LOCK))||{n:0,until:0}}catch(e){return{n:0,until:0}}};
+function unlock(){const st=lockSt(),err=t=>{$("pendErr").textContent=t;$("pendErr").hidden=false};
+  if(st.until>Date.now())return err("Too many tries. Wait "+Math.ceil((st.until-Date.now())/60000)+" min.");
+  if(fnv("nordia-d96:"+$("pendPin").value.trim())!==STAFF_PIN_HASH){st.n=(st.n||0)+1;if(st.n>=5){st.n=0;st.until=Date.now()+300000}
+    try{localStorage.setItem(LOCK,JSON.stringify(st))}catch(e){}$("pendPin").value="";return err(st.until>Date.now()?"Too many tries. Wait 5 min.":"Wrong PIN")}
+  try{localStorage.removeItem(LOCK)}catch(e){}
   unlocked=true;$("pendLock").hidden=true;$("pendTools").hidden=false;$("pendTable").hidden=false;
   $("pendRows").innerHTML=pend.map(l=>`<tr><td>${esc(when(l.createdAt))}</td><td><b>${esc(l.name)}</b><small>${esc(l.role)}</small></td><td>${esc(l.company)}<small>${esc(l.city)}</small></td><td>${esc(l.phone)}</td><td>${esc(l.email)}</td><td>${esc(l.nextStep)}</td></tr>`).join("")}
 $("pendShow").onclick=unlock;$("pendPin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
